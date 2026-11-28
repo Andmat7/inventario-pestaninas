@@ -8,7 +8,7 @@
 <title>DIFER · Conteo de pestañinas</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root{
     --bg:#fdf7fa; --card:#fff; --ink:#1c1a1d; --muted:#7a7378; --line:#f0e6ec;
@@ -188,56 +188,76 @@
   .spark{width:14px;height:14px;margin:-7px;border-radius:50%;background:radial-gradient(circle,#fff 0 28%,#ffe066 42%,#ff922b 62%,transparent 72%);box-shadow:0 0 10px 3px rgba(255,190,80,.75);animation:chispa .16s ease-in-out infinite alternate}
   .sparks{width:3px;height:3px;margin:-1.5px;border-radius:50%;background:#ffd43b;box-shadow:6px -6px 0 #ff922b,-4px -9px 0 #fff3bf,8px 5px 0 #ffa94d,-7px 4px 0 #ffe066,2px -12px 0 #fff;animation:chispas .45s linear infinite}
 
-  /* ---------- Modo noche (colores de la v5) ---------- */
+  /* ---------- Modo noche = estilo "Noche fucsia" de la v5 ---------- */
   .night-btn{border:0;background:none;color:var(--ink);font-size:1.15rem;cursor:pointer;padding:6px;display:flex}
   html.night{
-    --bg:#140912; --card:#22101f; --ink:#fbeef6; --muted:#c99ab8; --line:rgba(255,140,200,.16);
-    --brand:#ff5fae; --brand-2:#e6338a; --brand-ink:#ffb3d6;
+    --bg:#140912; --bg-2:#1e0c1b; --card:#22101f; --card-2:#2c1428; --pill:#3a1a35;
+    --ink:#fbeef6; --muted:#c99ab8; --line:rgba(255,140,200,.16);
+    --brand:#ff5fae; --brand-2:#e6338a; --brand-ink:#ffb3d6; --p3:#ffb3d6;
     --grad:linear-gradient(180deg,#ff5fae,#e6338a);
+    --cta:linear-gradient(180deg,#ffb3d6,#ff5fae);
     --soft:#3a1a35; --soft-2:#5a2650; --ok:#7ef0b4;
-    --shadow:0 8px 24px rgba(0,0,0,.35);
+    --shadow:0 10px 26px rgba(0,0,0,.25);
+    --font:"Lexend",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
     color-scheme:dark;
   }
-  html.night body{background:
+  html.night body,html.night #welcome{background:
       radial-gradient(90% 40% at 85% -5%,rgba(233,51,138,.45),transparent 70%),
       radial-gradient(70% 30% at 0% 18%,rgba(233,51,138,.22),transparent 70%),
-      linear-gradient(180deg,#1e0c1b,#140912 40%) fixed}
-  html.night #welcome{background:linear-gradient(180deg,#1e0c1b,#140912 50%)}
-  /* Superficies que eran blancas */
-  html.night .opt,html.night .field,html.night .search,html.night .sq-btn,html.night .cat .c,
-  html.night .nav-in,html.night .sheet,html.night .menu button,html.night .mini .minus,html.night .stepper .minus,
-  html.night .float-tag,html.night .b-tag,html.night .b-pct{background:#2c1428;color:var(--ink)}
-  html.night .search,html.night .sq-btn{border-color:var(--line)}
-  html.night .float-tag,html.night .b-tag,html.night .b-pct{color:var(--brand-ink)}
-  html.night .mini .minus,html.night .stepper .minus{color:var(--brand);border-color:var(--soft-2)}
-  html.night .avatar{border-color:#2c1428}
-  html.night .nav-in{box-shadow:0 -2px 24px rgba(0,0,0,.45);border:1px solid var(--line)}
+      linear-gradient(180deg,var(--bg-2),var(--bg) 40%) fixed}
+  html.night .hello,html.night .wordmark{background:linear-gradient(90deg,#ff5fae,#ffb3d6);-webkit-background-clip:text;background-clip:text;color:transparent}
+  html.night .hello span{color:transparent}
+  /* Tarjetas con degradado como la v5 */
+  html.night .item,html.night .menu button,html.night .nav-in,html.night .sq-btn,html.night .cat .c,html.night .opt{
+    background:linear-gradient(180deg,var(--card-2),var(--card));border:1px solid var(--line);color:var(--ink)}
+  html.night .item{box-shadow:0 10px 26px rgba(0,0,0,.25);border-color:rgba(255,255,255,.04)}
+  html.night .item.flash{border-color:var(--brand)}
+  html.night .item.done{border-color:rgba(233,51,138,.35)}
+  html.night .search,html.night .field{background:rgba(255,255,255,.02);border:1px solid var(--line);color:var(--ink)}
+  html.night .search:focus-within,html.night .field:focus{border-color:var(--brand)}
+  html.night .search input::placeholder,html.night .field::placeholder,html.night .item .cd small,html.night .price s{color:var(--muted)}
+  /* Fotos en blanco con borde rosa (como la v5) */
+  html.night .ph,html.night .g-main,html.night .thumbs button{background:#fff;border:2px solid var(--p3)}
+  html.night .thumbs button.on{border-color:var(--brand)}
+  html.night .ph .state{background:var(--pill);color:var(--ink)}
+  html.night .item.done .ph .state{background:var(--ok);color:#06301c}
+  html.night .ph .badge{background:linear-gradient(180deg,#ff5fae,#e6338a)}
+  /* Contadores tipo píldora */
+  html.night .mini input,html.night .stepper input{background:var(--card);color:var(--ink)}
+  html.night .mini input::placeholder{color:rgba(251,238,246,.38)}
+  html.night .mini .minus,html.night .stepper .minus{background:var(--pill);color:var(--ink);border:0}
+  /* Botones principales: rosa claro → fucsia con texto oscuro */
+  html.night .pill-btn,html.night .opt.on,html.night .cat.on .c,html.night .mini .plus,html.night .stepper .plus,html.night .nav .fab span,html.night .thanks .c{
+    background:var(--cta);color:#1a0b17;box-shadow:0 10px 30px rgba(233,51,138,.4)}
+  html.night .pill-btn.ghost{background:var(--pill);color:var(--ink);box-shadow:none}
+  html.night .pill-btn.wa{background:#25d366;color:#05301a;box-shadow:none}
+  html.night .cat.on{color:var(--brand-ink)}
+  /* Banner: tarjeta oscura con brillo fucsia */
+  html.night .banner{background:radial-gradient(80% 90% at 100% 0%,rgba(233,51,138,.55),transparent 70%),linear-gradient(180deg,var(--card-2),var(--card));border:1px solid var(--line);box-shadow:0 10px 26px rgba(0,0,0,.25)}
+  html.night .banner p{color:var(--muted)}
+  html.night .banner .b-circle{background:rgba(255,95,174,.12)}
+  html.night .b-img,html.night .hero img{mix-blend-mode:screen;filter:invert(1) hue-rotate(180deg)}
+  html.night .b-tag,html.night .b-pct,html.night .float-tag{background:var(--pill);color:var(--brand-ink)}
+  html.night .progress{background:rgba(255,255,255,.1)}
+  html.night .progress i{background:linear-gradient(90deg,#ffb3d6,#ff5fae)}
+  html.night .hero .blob{background:radial-gradient(closest-side,rgba(233,51,138,.45),rgba(58,26,53,.6))}
+  html.night .hero .blob2{background:var(--soft-2)}
+  /* Barra inferior, hojas y avisos */
+  html.night .nav-in{box-shadow:0 -2px 24px rgba(0,0,0,.45)}
   html.night .nav button{color:var(--muted)}
   html.night .nav button.on{color:var(--brand)}
-  html.night .nav .fab span{border-color:#140912;box-shadow:0 8px 24px rgba(233,51,138,.5)}
-  html.night .nav .dot,html.night .bell b{border-color:#140912}
-  html.night .search input::placeholder,html.night .item .cd small,html.night .price s{color:var(--muted)}
-  html.night .mini input,html.night .stepper input,html.night .preview{background:#140912}
-  html.night .mini input::placeholder{color:#6e4a63}
-  html.night .backdrop{background:rgba(0,0,0,.6)}
-  html.night .toast{background:#fbeef6;color:#1a0b17}
-  html.night .price em.ok{background:#163a2b}
-  html.night .warn{background:#3a2410;color:#ffc078}
-  html.night .item{border-color:var(--line);border-width:1px}
-  html.night .item.flash{border-color:var(--brand)}
-  html.night .ph .state{background:#2c1428;color:var(--ink)}
-  html.night .item.done .ph .state{background:var(--brand);color:#fff}
-  /* Fotos: fondo rosa claro para que la foto (fondo blanco) se vea bien */
-  html.night .ph,html.night .g-main,html.night .thumbs button{background:#fbe1ee}
-  html.night .hero .blob{background:linear-gradient(160deg,#ff5fae,#e6338a)}
-  html.night .hero .blob2{background:#5a2650}
-  html.night .banner{background:linear-gradient(120deg,#ff5fae 0%,#e6338a 100%);color:#fff;box-shadow:0 10px 30px rgba(233,51,138,.35)}
-  html.night .banner p{color:#ffe0ef}
-  html.night .banner .b-circle{background:rgba(255,255,255,.18)}
-  html.night .progress{background:rgba(20,9,18,.35)}
-  html.night .progress i{background:#fff}
-  html.night .banner .pill-btn.sm{background:#140912;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.3)}
-  html.night .pill-btn.ghost{background:#3a1a35;color:var(--brand-ink)}
+  html.night .nav .fab span{border-color:var(--bg)}
+  html.night .nav .dot,html.night .bell b{border-color:var(--bg)}
+  html.night .avatar{border-color:var(--card-2)}
+  html.night .sheet{background:radial-gradient(100% 40% at 80% 0%,rgba(233,51,138,.3),transparent 70%),var(--bg-2);border:1px solid var(--line);border-bottom:0}
+  html.night .backdrop{background:rgba(8,2,8,.6);backdrop-filter:blur(3px)}
+  html.night .menu button .c{background:var(--grad);color:#fff}
+  html.night .ic-btn{background:var(--pill)}
+  html.night .preview{background:rgba(0,0,0,.25);border:1px solid var(--line)}
+  html.night .toast{background:#fff;color:#1a0b17}
+  html.night .price em{background:var(--pill)}
+  html.night .price em.ok{background:var(--ok);color:#06301c}
+  html.night .warn{background:rgba(255,190,90,.12);color:#ffd59a}
 </style>
 </head>
 <body>
