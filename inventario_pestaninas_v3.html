@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#fdf7fa">
+<script>if(localStorage.getItem("pest_v3_noche")==="1")document.documentElement.classList.add("night")</script>
 <title>DIFER · Conteo de pestañinas</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -186,6 +187,57 @@
   .spark,.sparks{position:absolute;pointer-events:none}
   .spark{width:14px;height:14px;margin:-7px;border-radius:50%;background:radial-gradient(circle,#fff 0 28%,#ffe066 42%,#ff922b 62%,transparent 72%);box-shadow:0 0 10px 3px rgba(255,190,80,.75);animation:chispa .16s ease-in-out infinite alternate}
   .sparks{width:3px;height:3px;margin:-1.5px;border-radius:50%;background:#ffd43b;box-shadow:6px -6px 0 #ff922b,-4px -9px 0 #fff3bf,8px 5px 0 #ffa94d,-7px 4px 0 #ffe066,2px -12px 0 #fff;animation:chispas .45s linear infinite}
+
+  /* ---------- Modo noche (colores de la v5) ---------- */
+  .night-btn{border:0;background:none;color:var(--ink);font-size:1.15rem;cursor:pointer;padding:6px;display:flex}
+  html.night{
+    --bg:#140912; --card:#22101f; --ink:#fbeef6; --muted:#c99ab8; --line:rgba(255,140,200,.16);
+    --brand:#ff5fae; --brand-2:#e6338a; --brand-ink:#ffb3d6;
+    --grad:linear-gradient(180deg,#ff5fae,#e6338a);
+    --soft:#3a1a35; --soft-2:#5a2650; --ok:#7ef0b4;
+    --shadow:0 8px 24px rgba(0,0,0,.35);
+    color-scheme:dark;
+  }
+  html.night body{background:
+      radial-gradient(90% 40% at 85% -5%,rgba(233,51,138,.45),transparent 70%),
+      radial-gradient(70% 30% at 0% 18%,rgba(233,51,138,.22),transparent 70%),
+      linear-gradient(180deg,#1e0c1b,#140912 40%) fixed}
+  html.night #welcome{background:linear-gradient(180deg,#1e0c1b,#140912 50%)}
+  /* Superficies que eran blancas */
+  html.night .opt,html.night .field,html.night .search,html.night .sq-btn,html.night .cat .c,
+  html.night .nav-in,html.night .sheet,html.night .menu button,html.night .mini .minus,html.night .stepper .minus,
+  html.night .float-tag,html.night .b-tag,html.night .b-pct{background:#2c1428;color:var(--ink)}
+  html.night .search,html.night .sq-btn{border-color:var(--line)}
+  html.night .float-tag,html.night .b-tag,html.night .b-pct{color:var(--brand-ink)}
+  html.night .mini .minus,html.night .stepper .minus{color:var(--brand);border-color:var(--soft-2)}
+  html.night .avatar{border-color:#2c1428}
+  html.night .nav-in{box-shadow:0 -2px 24px rgba(0,0,0,.45);border:1px solid var(--line)}
+  html.night .nav button{color:var(--muted)}
+  html.night .nav button.on{color:var(--brand)}
+  html.night .nav .fab span{border-color:#140912;box-shadow:0 8px 24px rgba(233,51,138,.5)}
+  html.night .nav .dot,html.night .bell b{border-color:#140912}
+  html.night .search input::placeholder,html.night .item .cd small,html.night .price s{color:var(--muted)}
+  html.night .mini input,html.night .stepper input,html.night .preview{background:#140912}
+  html.night .mini input::placeholder{color:#6e4a63}
+  html.night .backdrop{background:rgba(0,0,0,.6)}
+  html.night .toast{background:#fbeef6;color:#1a0b17}
+  html.night .price em.ok{background:#163a2b}
+  html.night .warn{background:#3a2410;color:#ffc078}
+  html.night .item{border-color:var(--line);border-width:1px}
+  html.night .item.flash{border-color:var(--brand)}
+  html.night .ph .state{background:#2c1428;color:var(--ink)}
+  html.night .item.done .ph .state{background:var(--brand);color:#fff}
+  /* Fotos: fondo rosa claro para que la foto (fondo blanco) se vea bien */
+  html.night .ph,html.night .g-main,html.night .thumbs button{background:#fbe1ee}
+  html.night .hero .blob{background:linear-gradient(160deg,#ff5fae,#e6338a)}
+  html.night .hero .blob2{background:#5a2650}
+  html.night .banner{background:linear-gradient(120deg,#ff5fae 0%,#e6338a 100%);color:#fff;box-shadow:0 10px 30px rgba(233,51,138,.35)}
+  html.night .banner p{color:#ffe0ef}
+  html.night .banner .b-circle{background:rgba(255,255,255,.18)}
+  html.night .progress{background:rgba(20,9,18,.35)}
+  html.night .progress i{background:#fff}
+  html.night .banner .pill-btn.sm{background:#140912;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+  html.night .pill-btn.ghost{background:#3a1a35;color:var(--brand-ink)}
 </style>
 </head>
 <body>
@@ -214,6 +266,7 @@
   <div class="topbar">
     <button class="loc" id="loc"></button>
     <div class="tb-right">
+      <button class="night-btn" id="night" title="Modo noche"></button>
       <button class="bell" id="bell" title="Pendientes por contar"></button>
       <img class="avatar" src="logo.png" alt="DIFER">
     </div>
@@ -558,6 +611,11 @@ $("#nScan").innerHTML=`<span>${I.scan}</span>Escanear`;$("#nReset").innerHTML=`$
 $("#scanIcon").onclick=scan;$("#nScan").onclick=scan;
 $("#nHome").onclick=()=>{setBrand("Todas");window.scrollTo({top:0,behavior:"smooth"})};
 $("#nPend").onclick=()=>setBrand("__pend");
+// Modo noche (colores de la v5)
+const MOON=ic('<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/>'),SUN=ic('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>');
+function applyNight(){const on=document.documentElement.classList.contains("night");$("#night").innerHTML=on?SUN:MOON;$("#night").title=on?"Modo día":"Modo noche";document.querySelector('meta[name=theme-color]').content=on?"#140912":"#fdf7fa"}
+$("#night").onclick=()=>{const on=document.documentElement.classList.toggle("night");localStorage.setItem("pest_v3_noche",on?"1":"0");applyNight()};
+applyNight();
 $("#bell").onclick=()=>setBrand(brand==="__pend"?"Todas":"__pend");
 $("#filtrar").onclick=()=>setBrand(brand==="__pend"?"Todas":"__pend");
 $("#nReset").onclick=openReset;
