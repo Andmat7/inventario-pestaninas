@@ -1,0 +1,64 @@
+/* Layout of the design system showcase page (the components themselves come from v3/styles) */
+body{padding-bottom:60px}
+.showcase-top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--background) 86%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.showcase-top .page{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:10px;padding-bottom:10px}
+.showcase-brand{display:flex;align-items:baseline;gap:8px;min-width:0}
+.showcase-brand .wordmark{font-size:1.25rem}
+.showcase-brand small{color:var(--muted);font-size:.8rem;font-weight:600;white-space:nowrap}
+.showcase-index{margin-top:16px}
+.showcase-index a{text-decoration:none}
+.showcase-section{padding-top:36px;scroll-margin-top:60px}
+.showcase-section>h2{font-size:1.35rem;font-weight:700;margin:0 0 4px;letter-spacing:-.01em}
+.showcase-section>p{color:var(--muted);font-size:.88rem;margin:0 0 14px;line-height:1.5;max-width:62ch}
+.showcase-panel{background:var(--card);border-radius:24px;padding:18px;box-shadow:var(--shadow);border:1px solid var(--line)}
+html.night .showcase-panel{background:linear-gradient(180deg,var(--card-2),var(--card))}
+.showcase-panel+.showcase-panel{margin-top:12px}
+.showcase-label{display:block;font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 12px}
+.showcase-label~.showcase-label{margin-top:20px}
+.showcase-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.showcase-row .pill-button+.pill-button{margin-top:0}
+.showcase-columns{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.showcase-columns>.showcase-panel+.showcase-panel{margin-top:0}
+.showcase-stack{max-width:380px}
+.showcase-note{color:var(--muted);font-size:.78rem;margin:10px 0 0;line-height:1.5}
+.token-name{font-family:ui-monospace,Consolas,monospace;font-size:.72rem;color:var(--muted)}
+code.class-name{font-family:ui-monospace,Consolas,monospace;font-size:.7rem;background:var(--soft);color:var(--brand-ink);padding:2px 8px;border-radius:999px;white-space:nowrap}
+
+/* Colors */
+.swatch-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.swatch{background:var(--card);border-radius:18px;overflow:hidden;border:1px solid var(--line)}
+.swatch i{display:block;height:68px;border-bottom:1px solid var(--line)}
+.swatch.unavailable i{background:repeating-linear-gradient(45deg,var(--soft) 0 6px,transparent 6px 12px)!important}
+.swatch div{padding:10px 12px}
+.swatch b{display:block;font-size:.82rem}
+.swatch .token-name{display:block;margin-top:2px;word-break:break-all}
+
+/* Typography */
+.type-row{display:grid;grid-template-columns:150px 1fr;gap:14px;align-items:baseline;padding:12px 0;border-bottom:1px solid var(--line)}
+.type-row:last-child{border:0;padding-bottom:0}
+.type-row .greeting,.type-row .wordmark,.type-row .welcome-text,.type-row .section-header,.type-row .label-row,.type-row .detail-name{margin:0}
+.specimen{display:flex;align-items:center;gap:18px;margin-bottom:16px}
+.specimen .letters{font-size:3.4rem;font-weight:800;line-height:1;color:var(--brand)}
+.specimen b{display:block;font-size:1.05rem}
+@media(max-width:560px){.type-row{grid-template-columns:1fr;gap:4px}}
+
+/* Icons */
+.icon-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}
+.icon-cell{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 6px;border-radius:16px;background:var(--background)}
+.icon-cell svg{font-size:1.45rem;color:var(--ink)}
+html.night .icon-cell{background:rgba(255,255,255,.03)}
+
+/* Shape */
+.radius-sample{width:88px;height:64px;background:var(--soft);border:1.5px solid var(--soft-2);display:grid;place-items:center;text-align:center;font-size:.68rem;font-weight:600;color:var(--brand-ink);line-height:1.3}
+.shadow-sample{width:150px;height:84px;background:var(--card);border-radius:20px;display:grid;place-items:center;text-align:center;font-size:.72rem;color:var(--muted);padding:8px}
+html.night .shadow-sample{background:var(--card-2)}
+
+/* Live components are pulled out of their fixed position so they sit inside the panels */
+.live .bottom-nav{position:relative;padding:30px 0 0;z-index:auto;pointer-events:auto}
+.live .sheet{position:relative;transform:none;max-height:none;margin:0 auto;z-index:auto;box-shadow:0 -2px 24px rgba(200,60,130,.12);border:1px solid var(--line)}
+.live .toast{position:static;transform:none;opacity:1;display:inline-block}
+.live .categories{margin:0;padding:4px 0 0}
+.live .product-grid{grid-template-columns:repeat(auto-fill,minmax(158px,200px))}
+.live .banner,.live .search-row{margin-top:0}
+.live .field{margin:0}
+.live .mini-counter{max-width:200px}

@@ -1,0 +1,64 @@
+/* Night mode overrides: dark gradient cards, white product photos and light call-to-action buttons */
+html.night body,html.night .welcome-screen{background:
+    radial-gradient(90% 40% at 85% -5%,rgba(107,70,240,.45),transparent 70%),
+    radial-gradient(70% 30% at 0% 18%,rgba(107,70,240,.22),transparent 70%),
+    linear-gradient(180deg,var(--background-2),var(--background) 40%) fixed}
+html.night .greeting,html.night .wordmark{background:linear-gradient(90deg,#9b7bff,#d4c8ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+html.night .greeting span{color:transparent}
+
+/* Cards */
+html.night .product-card,html.night .menu button,html.night .bottom-nav-inner,html.night .square-button,html.night .category .icon-circle,html.night .option{
+  background:linear-gradient(180deg,var(--card-2),var(--card));border:1px solid var(--line);color:var(--ink)}
+html.night .product-card{box-shadow:0 10px 26px rgba(0,0,0,.25);border-color:rgba(255,255,255,.04)}
+html.night .product-card.flash{border-color:var(--brand)}
+html.night .product-card.done{border-color:rgba(107,70,240,.35)}
+html.night .search-box,html.night .field{background:rgba(255,255,255,.02);border:1px solid var(--line);color:var(--ink)}
+html.night .search-box:focus-within,html.night .field:focus{border-color:var(--brand)}
+html.night .search-box input::placeholder,html.night .field::placeholder,html.night .product-card .codes small,html.night .price s{color:var(--muted)}
+
+/* Product photos stay white so the pictures keep their real colors */
+html.night .photo,html.night .gallery-main,html.night .thumbnails button{background:#fff;border:2px solid var(--brand-light)}
+html.night .thumbnails button.active{border-color:var(--brand)}
+html.night .photo .status-icon{background:var(--pill);color:var(--ink)}
+html.night .product-card.done .photo .status-icon{background:var(--success);color:#06301c}
+html.night .photo .badge{background:linear-gradient(180deg,#9b7bff,#6b46f0)}
+
+/* Counters */
+html.night .mini-counter input,html.night .stepper input{background:var(--card);color:var(--ink)}
+html.night .mini-counter input::placeholder{color:rgba(251,238,246,.38)}
+html.night .mini-counter .minus,html.night .stepper .minus{background:var(--pill);color:var(--ink);border:0}
+
+/* Main buttons: light violet with dark text */
+html.night .pill-button,html.night .option.active,html.night .category.active .icon-circle,html.night .mini-counter .plus,html.night .stepper .plus,html.night .bottom-nav .floating-button span,html.night .thanks .icon-circle{
+  background:var(--call-to-action);color:#120c24;box-shadow:0 10px 30px rgba(107,70,240,.4)}
+html.night .pill-button.ghost{background:var(--pill);color:var(--ink);box-shadow:none}
+html.night .pill-button.whatsapp{background:#25d366;color:#05301a;box-shadow:none}
+html.night .category.active{color:var(--brand-ink)}
+
+/* Banner and welcome hero */
+html.night .banner{background:radial-gradient(80% 90% at 100% 0%,rgba(107,70,240,.55),transparent 70%),linear-gradient(180deg,var(--card-2),var(--card));border:1px solid var(--line);box-shadow:0 10px 26px rgba(0,0,0,.25)}
+html.night .banner p{color:var(--muted)}
+html.night .banner .banner-circle{background:rgba(155,123,255,.12)}
+html.night .banner-image,html.night .hero img{mix-blend-mode:screen;filter:invert(1) hue-rotate(180deg)}
+html.night .status-tag,html.night .banner-percent,html.night .floating-tag{background:var(--pill);color:var(--brand-ink)}
+html.night .progress{background:rgba(255,255,255,.1)}
+html.night .progress i{background:linear-gradient(90deg,#d4c8ff,#9b7bff)}
+html.night .hero .blob{background:radial-gradient(closest-side,rgba(107,70,240,.45),rgba(48,38,79,.6))}
+html.night .hero .blob-secondary{background:var(--soft-2)}
+
+/* Navigation, sheets and notices */
+html.night .bottom-nav-inner{box-shadow:0 -2px 24px rgba(0,0,0,.45)}
+html.night .bottom-nav button{color:var(--muted)}
+html.night .bottom-nav button.active{color:var(--brand)}
+html.night .bottom-nav .floating-button span{border-color:var(--background)}
+html.night .bottom-nav .notification-dot,html.night .bell-button b{border-color:var(--background)}
+html.night .avatar{border-color:var(--card-2)}
+html.night .sheet{background:radial-gradient(100% 40% at 80% 0%,rgba(107,70,240,.3),transparent 70%),var(--background-2);border:1px solid var(--line);border-bottom:0}
+html.night .backdrop{background:rgba(8,2,8,.6);backdrop-filter:blur(3px)}
+html.night .menu button .icon-circle{background:var(--gradient);color:#fff}
+html.night .icon-button{background:var(--pill)}
+html.night .preview{background:rgba(0,0,0,.25);border:1px solid var(--line)}
+html.night .toast{background:#fff;color:#120c24}
+html.night .price em{background:var(--pill)}
+html.night .price em.success{background:var(--success);color:#06301c}
+html.night .warning{background:rgba(255,190,90,.12);color:#ffd59a}

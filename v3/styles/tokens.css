@@ -1,0 +1,22 @@
+/* Design tokens: every component reads these, so night mode only swaps values here */
+:root{
+  --background:#fdf7fa; --card:#fff; --ink:#1c1a1d; --muted:#7a7378; --line:#f0e6ec;
+  --brand:#d6438f; --brand-2:#e56aa8; --brand-ink:#c3317d;
+  --gradient:linear-gradient(90deg,#d23f8a,#e46ca8);
+  --soft:#fce9f3; --soft-2:#f8d4e6; --success:#2fa866;
+  --shadow:0 6px 20px rgba(200,60,130,.08);
+  --font:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+
+/* Night palette (violet), toggled with the html.night class */
+html.night{
+  --background:#0d0a18; --background-2:#160f2a; --card:#1a1430; --card-2:#221a3d; --pill:#30264f;
+  --ink:#fbeef6; --muted:#a99bd0; --line:rgba(255,140,200,.16);
+  --brand:#9b7bff; --brand-2:#6b46f0; --brand-ink:#d4c8ff; --brand-light:#d4c8ff;
+  --gradient:linear-gradient(180deg,#9b7bff,#6b46f0);
+  --call-to-action:linear-gradient(180deg,#d4c8ff,#9b7bff);
+  --soft:#30264f; --soft-2:#3d2f66; --success:#7ef0b4;
+  --shadow:0 10px 26px rgba(0,0,0,.25);
+  --font:"Lexend",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  color-scheme:dark;
+}

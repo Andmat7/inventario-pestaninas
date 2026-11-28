@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fdf7fa">
+<!-- Same night-mode preference as the app, applied before painting -->
+<script>if(localStorage.getItem("pest_v3_noche")==="1")document.documentElement.classList.add("night")</script>
+<title>DIFER · Sistema de diseño v3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!-- Exactly the same stylesheets as inventario_pestaninas_v3.html -->
+<link rel="stylesheet" href="v3/styles/tokens.css">
+<link rel="stylesheet" href="v3/styles/base.css">
+<link rel="stylesheet" href="v3/styles/controls.css">
+<link rel="stylesheet" href="v3/styles/welcome.css">
+<link rel="stylesheet" href="v3/styles/home.css">
+<link rel="stylesheet" href="v3/styles/sheets.css">
+<link rel="stylesheet" href="v3/styles/night.css">
+<link rel="stylesheet" href="v3/design_system/design_system.css">
+</head>
+<body>
+
+<header class="showcase-top"><div class="page">
+  <div class="showcase-brand"><h1 class="wordmark">DIFER</h1><small>Sistema de diseño · v3</small></div>
+  <div class="top-bar-actions">
+    <a class="link-button" href="inventario_pestaninas_v3.html" style="text-decoration:none">Ver app <span data-icon="arrow"></span></a>
+    <button class="night-button" data-night-toggle></button>
+  </div>
+</div></header>
+
+<div class="page">
+  <h1 class="greeting">Tienda <span>rosa</span></h1>
+  <p class="greeting-subtitle">Colores, letras, iconos y componentes de <b>inventario_pestaninas_v3.html</b>. Esta página carga los mismos archivos CSS de la app (<b>v3/styles</b>), así que siempre se ve igual. Modo actual: <b id="theme-name"></b> — cámbialo con la luna.</p>
+
+  <nav class="options showcase-index">
+    <a class="option" href="#colores">Colores</a><a class="option" href="#tipografia">Tipografía</a><a class="option" href="#iconos">Iconos</a>
+    <a class="option" href="#botones">Botones</a><a class="option" href="#formularios">Formularios</a><a class="option" href="#etiquetas">Etiquetas</a>
+    <a class="option" href="#tarjetas">Tarjetas</a><a class="option" href="#navegacion">Navegación</a><a class="option" href="#forma">Forma</a>
+  </nav>
+
+  <section class="showcase-section" id="colores">
+    <h2>Colores</h2>
+    <p>Variables de <code class="class-name">v3/styles/tokens.css</code>. El modo noche (<code class="class-name">html.night</code>) cambia los mismos nombres a la paleta violeta, así los componentes no necesitan saber en qué modo están.</p>
+    <div class="swatch-grid" id="swatches"></div>
+  </section>
+
+  <section class="showcase-section" id="tipografia">
+    <h2>Tipografía</h2>
+    <p>Día usa Plus Jakarta Sans; noche usa Lexend. Los títulos destacan una palabra en color de marca con un <code class="class-name">&lt;span&gt;</code>.</p>
+    <div class="showcase-panel">
+      <div class="specimen"><span class="letters">Aa</span><div><b id="font-name"></b><span class="token-name">var(--font) · 400 500 600 700 800</span></div></div>
+      <div class="type-row"><span class="token-name">.welcome-title · 1.85rem 700</span><h2 class="welcome-title">Tu conteo de hoy<br><span>empieza aquí</span></h2></div>
+      <div class="type-row"><span class="token-name">.greeting · 1.6rem 700</span><div class="greeting">Hola, <span>Soacha</span></div></div>
+      <div class="type-row"><span class="token-name">.wordmark · 1.6rem 800</span><div class="wordmark">DIFER</div></div>
+      <div class="type-row"><span class="token-name">.detail-name · 1.2rem 700</span><div class="detail-name">Mega Full Volume 4D Máscara de Pestañas</div></div>
+      <div class="type-row"><span class="token-name">.section-header h3 · 1.1rem 700</span><div class="section-header"><h3>Productos (18)</h3></div></div>
+      <div class="type-row"><span class="token-name">.welcome-text · .92rem</span><p class="welcome-text">Cuenta las pestañinas de tu tienda, revisa lo que falta y envía el reporte en segundos.</p></div>
+      <div class="type-row"><span class="token-name">.label-row · .95 / .78rem</span><div class="label-row"><b>¿Qué tienda está contando?</b><small>Elige una</small></div></div>
+    </div>
+  </section>
+
+  <section class="showcase-section" id="iconos">
+    <h2>Iconos</h2>
+    <p>SVG de trazo en <code class="class-name">v3/shared/icons.js</code> (24×24, trazo 1.8). Miden 1.2em y toman el color del texto, así que se ajustan solos al botón donde estén.</p>
+    <div class="showcase-panel"><div class="icon-grid" id="icon-gallery"></div></div>
+  </section>
+
+  <section class="showcase-section live" id="botones">
+    <h2>Botones</h2>
+    <p>La píldora con degradado es la acción principal. Hay una sola por pantalla; las demás acciones van en <code class="class-name">.ghost</code>.</p>
+    <div class="showcase-columns">
+      <div class="showcase-panel">
+        <span class="showcase-label">Píldora · .pill-button</span>
+        <div class="showcase-stack">
+          <button class="pill-button">Empezar <span data-icon="arrow"></span></button>
+          <button class="pill-button whatsapp"><span data-icon="send"></span>Enviar por WhatsApp</button>
+          <button class="pill-button ghost"><span data-icon="copy"></span>Copiar texto</button>
+        </div>
+        <p class="showcase-note"><code class="class-name">.pill-button</code> <code class="class-name">.whatsapp</code> <code class="class-name">.ghost</code></p>
+      </div>
+      <div class="showcase-panel">
+        <span class="showcase-label">Pequeños y de texto</span>
+        <div class="showcase-row">
+          <button class="pill-button small">Enviar conteo <span data-icon="arrow"></span></button>
+          <button class="link-button">Ver pendientes <span data-icon="arrow"></span></button>
+          <button class="skip-button">Omitir</button>
+        </div>
+        <span class="showcase-label">Icono</span>
+        <div class="showcase-row">
+          <button class="icon-button" title=".icon-button"><span data-icon="chevron_left"></span></button>
+          <button class="icon-button" style="color:var(--brand)" title=".icon-button"><span data-icon="heart"></span></button>
+          <button class="square-button" title=".square-button"><span data-icon="scan"></span></button>
+          <button class="bell-button" title=".bell-button"><span data-icon="bell"></span><b>5</b></button>
+          <button class="night-button" data-night-toggle></button>
+        </div>
+        <span class="showcase-label">Opciones · .option (toca para elegir)</span>
+        <div class="options" data-group>
+          <button class="option">0</button><button class="option">1</button><button class="option active">2</button><button class="option">3</button><button class="option">4</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="showcase-section live" id="formularios">
+    <h2>Formularios</h2>
+    <p>Campos redondos con letra de 16px para que el celular no haga zoom. Los contadores aceptan − / + o escribir el número.</p>
+    <div class="showcase-columns">
+      <div class="showcase-panel">
+        <span class="showcase-label">Campo · .field</span>
+        <input class="field" placeholder="Otra tienda…">
+        <span class="showcase-label">Buscador · .search-box + .square-button</span>
+        <div class="search-row">
+          <label class="search-box"><span data-icon="search"></span><input type="search" placeholder="Buscar o escanear código…"></label>
+          <button class="square-button"><span data-icon="scan"></span></button>
+        </div>
+      </div>
+      <div class="showcase-panel">
+        <span class="showcase-label">Contador de tarjeta · .mini-counter</span>
+        <div class="mini-counter" data-counter>
+          <button class="minus" data-step="-1">−</button><input type="number" inputmode="numeric" min="0" placeholder="0"><button class="plus" data-step="1">+</button>
+        </div>
+        <span class="showcase-label">Contador de detalle · .stepper</span>
+        <div class="stepper" data-counter><span>Otra cantidad</span>
+          <button class="minus" data-step="-1">−</button><input type="number" inputmode="numeric" min="0" placeholder="–" value="3"><button class="plus" data-step="1">+</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="showcase-section live" id="etiquetas">
+    <h2>Etiquetas y avisos</h2>
+    <p>Estados cortos en píldora. Rosa suave para lo pendiente, verde para lo hecho, naranja para advertir.</p>
+    <div class="showcase-panel">
+      <span class="showcase-label">Estado del envío · .status-tag</span>
+      <div class="showcase-row" style="background:var(--soft);padding:12px;border-radius:16px">
+        <span class="status-tag"><span data-icon="cloud"></span>Sin enviar</span>
+        <span class="status-tag"><span data-icon="check"></span>Enviado 10:24 a. m.</span>
+      </div>
+      <span class="showcase-label">Estado del producto · .price em</span>
+      <div class="price" style="margin:0"><b>P1130</b><s>Stock 5</s><em>Sin contar</em><em class="success">✓ Contado</em></div>
+      <span class="showcase-label">Marca · .rating</span>
+      <div class="rating"><span data-icon="star"></span><b>Esika</b>(200121137)</div>
+      <span class="showcase-label">Paginación · .dots</span>
+      <div class="dots" style="justify-content:flex-start;margin:0"><i class="active"></i><i></i><i></i></div>
+      <span class="showcase-label">Advertencia · .warning</span>
+      <div class="warning">⚠️ Faltan <b>7</b> referencias por contar. Se enviarán como "SIN CONTAR".</div>
+      <span class="showcase-label">Aviso flotante · .toast</span>
+      <div class="showcase-row"><span class="toast">P1532: 4</span><button class="pill-button small ghost" id="try-toast">Probar aviso</button></div>
+    </div>
+  </section>
+
+  <section class="showcase-section live" id="tarjetas">
+    <h2>Tarjetas</h2>
+    <p>Fondos blancos con sombra rosada muy suave y esquinas grandes. Las fotos van sobre rosa suave con <code class="class-name">mix-blend-mode:multiply</code> para que el fondo blanco de la foto desaparezca.</p>
+    <div class="showcase-panel">
+      <span class="showcase-label">Marcas · .categories .category (toca para elegir)</span>
+      <div class="categories" id="sample-categories"></div>
+    </div>
+    <div class="showcase-panel">
+      <span class="showcase-label">Progreso · .banner + .progress (con chispa)</span>
+      <div class="banner">
+        <div class="banner-circle"></div>
+        <img class="banner-image" src="img/imagen_tienda.jpg" alt="" onerror="this.style.visibility='hidden'">
+        <div class="banner-percent">61%</div>
+        <div class="banner-text">
+          <span class="status-tag"><span data-icon="cloud"></span>Sin enviar</span>
+          <h2>11 de 18<br>contados</h2>
+          <p>34 unidades · faltan 7 · 10:24 a. m.</p>
+          <div class="progress lit"><i style="width:61%"><b class="spark-trail"></b><b class="spark"></b></i></div>
+          <button class="pill-button small">Enviar conteo <span data-icon="arrow"></span></button>
+        </div>
+      </div>
+    </div>
+    <div class="showcase-columns" style="margin-top:12px">
+      <div class="showcase-panel">
+        <span class="showcase-label">Producto · .product-card (sin contar / contado)</span>
+        <div class="product-grid" id="sample-products"></div>
+      </div>
+      <div class="showcase-panel">
+        <span class="showcase-label">Menú de opciones · .menu</span>
+        <div class="menu" style="margin:0">
+          <button><span class="icon-circle"><span data-icon="reset"></span></span><span>Borrar todo<small>Todas las referencias vuelven a "sin contar"</small></span></button>
+          <button><span class="icon-circle"><span data-icon="zero"></span></span><span>Poner todo en cero<small>Marca todas las referencias como contadas con 0</small></span></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="showcase-section live" id="navegacion">
+    <h2>Navegación y hojas</h2>
+    <p>La barra inferior flota sobre el contenido con el botón de escanear al centro. Los detalles y envíos se abren en hojas que suben desde abajo.</p>
+    <div class="showcase-panel">
+      <span class="showcase-label">Barra inferior · .bottom-nav + .floating-button</span>
+      <nav class="bottom-nav"><div class="bottom-nav-inner">
+        <button class="active"><span data-icon="home"></span>Inicio</button>
+        <button><span data-icon="hourglass"></span>Pendientes</button>
+        <button class="floating-button"><span><span data-icon="scan"></span></span>Escanear</button>
+        <button><span data-icon="reset"></span>Reiniciar</button>
+        <button><span data-icon="send"></span>Enviar<i class="notification-dot"></i></button>
+      </div></nav>
+    </div>
+    <div class="showcase-columns" style="margin-top:12px">
+      <div class="showcase-panel">
+        <span class="showcase-label">Hoja · .sheet</span>
+        <div class="sheet"><div class="grab-handle"></div>
+          <h2>Enviar conteo de hoy</h2><p class="muted">Soacha · 28 de noviembre</p>
+          <div class="preview">📋 *Conteo pestañinas*
+🏬 Tienda: *Soacha*
+✅ 11/18 referencias · 34 unidades
+
+*Esika*
+• P303 Primer Pestañas Esika: 2</div>
+          <button class="pill-button whatsapp"><span data-icon="send"></span>Enviar por WhatsApp</button>
+          <button class="pill-button ghost"><span data-icon="download"></span>Descargar CSV</button>
+        </div>
+      </div>
+      <div class="showcase-panel">
+        <span class="showcase-label">Confirmación · .thanks</span>
+        <div class="sheet"><div class="grab-handle"></div>
+          <div class="thanks"><div class="icon-circle"><span data-icon="heart"></span></div>
+            <h2>¡Gracias, Soacha!</h2>
+            <p class="muted">Tu conteo de hoy quedó enviado.<br><b style="color:var(--ink)">18 referencias · 52 unidades</b></p>
+            <button class="pill-button">Listo <span data-icon="arrow"></span></button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="showcase-section" id="forma">
+    <h2>Forma y sombra</h2>
+    <p>Todo es redondo: nada tiene esquinas de menos de 14px. Las sombras de día son rosadas y muy claras; de noche se vuelven negras y más profundas.</p>
+    <div class="showcase-panel">
+      <span class="showcase-label">Radios</span>
+      <div class="showcase-row">
+        <div class="radius-sample" style="border-radius:999px">999px<br>píldora</div>
+        <div class="radius-sample" style="border-radius:28px">28px<br>hoja</div>
+        <div class="radius-sample" style="border-radius:24px">24px<br>banner</div>
+        <div class="radius-sample" style="border-radius:20px">20px<br>tarjeta</div>
+        <div class="radius-sample" style="border-radius:16px">16px<br>foto</div>
+        <div class="radius-sample" style="border-radius:14px">14px<br>miniatura</div>
+      </div>
+      <span class="showcase-label">Sombras</span>
+      <div class="showcase-row">
+        <div class="shadow-sample" style="box-shadow:var(--shadow)"><span>var(--shadow)<br>tarjetas</span></div>
+        <div class="shadow-sample" style="box-shadow:0 8px 20px rgba(214,67,143,.28)"><span>Botón principal</span></div>
+        <div class="shadow-sample" style="box-shadow:0 -2px 24px rgba(200,60,130,.12)"><span>Barra inferior</span></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="v3/shared/icons.js"></script>
+<script src="v3/shared/theme.js"></script>
+<script src="v3/shared/toast.js"></script>
+<script src="v3/design_system/design_system.js"></script>
+</body>
+</html>

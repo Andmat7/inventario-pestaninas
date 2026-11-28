@@ -1,0 +1,13 @@
+/* Page reset, icon sizing and the spark effect on the progress bar */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--background);color:var(--ink);font-family:var(--font)}
+body{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+button,input{font-family:inherit}
+svg.icon{width:1.2em;height:1.2em;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+.page{max-width:960px;margin:0 auto;padding:0 18px}
+
+@keyframes spark-glow{from{scale:.75;filter:brightness(1)}to{scale:1.25;filter:brightness(1.4)}}
+@keyframes spark-trail{0%{translate:0 0;scale:1;opacity:1}100%{translate:7px -6px;scale:1.8;opacity:0}}
+.spark,.spark-trail{position:absolute;pointer-events:none}
+.spark{width:14px;height:14px;margin:-7px;border-radius:50%;background:radial-gradient(circle,#fff 0 28%,#ffe066 42%,#ff922b 62%,transparent 72%);box-shadow:0 0 10px 3px rgba(255,190,80,.75);animation:spark-glow .16s ease-in-out infinite alternate}
+.spark-trail{width:3px;height:3px;margin:-1.5px;border-radius:50%;background:#ffd43b;box-shadow:6px -6px 0 #ff922b,-4px -9px 0 #fff3bf,8px 5px 0 #ffa94d,-7px 4px 0 #ffe066,2px -12px 0 #fff;animation:spark-trail .45s linear infinite}
