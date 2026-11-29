@@ -64,6 +64,9 @@ class Deployer:
         for path in self.web_paths():
             key = path.relative_to(ROOT).as_posix()
             content_type = mimetypes.guess_type(path.name)[0] or "application/octet-stream"
+            # Pages and scripts carry Spanish text (ñ, á), so the charset is stated instead of left to the browser
+            if content_type.startswith("text/"):
+                content_type += "; charset=utf-8"
             s3.upload_file(str(path), bucket, key, ExtraArgs={"ContentType": content_type})
         print(f"Páginas subidas a {bucket}")
 
