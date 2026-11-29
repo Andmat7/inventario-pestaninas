@@ -3,6 +3,7 @@
 // `counts` holds units with a printed barcode and `unlabeled` the units that still need a label printed
 const STORE_NAME_KEY = "pest_tienda";
 const COUNT_FIELDS = { labeled: "counts", unlabeled: "unlabeled" };
+const COUNT_LABELS = { labeled: "Con código", unlabeled: "Sin código" };
 
 const normalize_text = (text) => String(text || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 const strip_leading_zeros = (code) => String(code).replace(/^0+/, "");

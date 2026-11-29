@@ -15,10 +15,13 @@ function close_sheet() {
 }
 
 /* ---------- Product detail ---------- */
+// Units with the barcode printed and units that still need a label are counted apart
+const DETAIL_HINTS = { labeled: "Ya tienen el código de barras impreso", unlabeled: "Necesitan etiqueta impresa" };
+
 function open_product_detail(code) {
   const product = PRODUCTS.find((item) => item.code === code);
   if (!product) return;
-  const detail = { product, units: mode_count(product.code) };
+  const detail = { product, units: { labeled: mode_count(code, "labeled"), unlabeled: mode_count(code, "unlabeled") } };
   open_sheet(detail_template(product));
   paint_detail(detail);
   bind_detail_controls(detail);
@@ -39,45 +42,68 @@ function detail_template(product) {
     <div class="detail-name">${escape_html(product.name)}</div>
     <div class="rating">${ICONS.star}<b>${escape_html(product.brand)}</b>(${escape_html(product.barcode)})</div>
     <div class="price"><b>${code}</b>${stock != null ? `<s>Stock ${stock}</s>` : ""}<em id="detail-state"></em></div>
-    <div class="label-row"><b>Cantidad</b><small>Toca un número o usa − / +</small></div>
-    <div class="options" id="detail-options"></div>
-    <div class="stepper"><span>Otra cantidad</span>
-      <button class="minus" id="detail-minus" aria-label="Restar">−</button>
-      <input type="number" inputmode="numeric" min="0" placeholder="–" id="detail-input" aria-label="Cantidad">
-      <button class="plus" id="detail-plus" aria-label="Sumar">+</button></div>
+    <div id="detail-counters">${detail_counter("labeled")}${detail_counter("unlabeled")}</div>
     <div class="description"><h4>Detalle</h4><p>Marca ${escape_html(product.brand)} · código ${code} · código de barras ${escape_html(product.barcode)}. Toca las miniaturas para ver la foto empacada y en la tienda.</p></div>
     <button class="pill-button" id="detail-save">Guardar conteo ${ICONS.arrow}</button>`;
 }
 
+const detail_counter = (mode) => `<div data-mode="${mode}">
+    <div class="label-row"><b>${COUNT_LABELS[mode]}</b><small>${DETAIL_HINTS[mode]}</small></div>
+    <div class="options" data-quick-options></div>
+    <div class="stepper"><span>Otra cantidad</span>
+      <button class="minus" data-detail-step="-1" aria-label="Restar ${COUNT_LABELS[mode]}">−</button>
+      <input type="number" inputmode="numeric" min="0" placeholder="–" data-detail-input aria-label="${COUNT_LABELS[mode]}">
+      <button class="plus" data-detail-step="1" aria-label="Sumar ${COUNT_LABELS[mode]}">+</button></div>
+  </div>`;
+
 function paint_detail({ units }) {
-  const extra_option = units != null && units > QUICK_COUNTS.length - 1 ? quick_count_button(units, units) : "";
-  select("#detail-options").innerHTML = QUICK_COUNTS.map((value) => quick_count_button(value, units)).join("") + extra_option;
-  select("#detail-input").value = units ?? "";
+  Object.entries(units).forEach(([mode, mode_units]) => paint_detail_counter(mode, mode_units));
+  const counted = Object.values(units).some((mode_units) => mode_units != null);
+  const total = Object.values(units).reduce((sum, mode_units) => sum + (mode_units ?? 0), 0);
   const state = select("#detail-state");
-  state.className = units != null ? "success" : "";
-  state.textContent = units != null ? "✓ Contado" : "Sin contar";
+  state.className = counted ? "success" : "";
+  state.textContent = counted ? `✓ Total ${total}` : "Sin contar";
+}
+
+function paint_detail_counter(mode, units) {
+  const section = select(`#detail-counters [data-mode="${mode}"]`);
+  const extra_option = units != null && units > QUICK_COUNTS.length - 1 ? quick_count_button(units, units) : "";
+  section.querySelector("[data-quick-options]").innerHTML = QUICK_COUNTS.map((value) => quick_count_button(value, units)).join("") + extra_option;
+  const input = section.querySelector("[data-detail-input]");
+  if (document.activeElement !== input) input.value = units ?? "";
 }
 
 const quick_count_button = (value, units) => `<button class="option ${units === value ? "active" : ""}" data-quick-count="${value}">${value}</button>`;
 
 function bind_detail_controls(detail) {
-  const update = (units) => { detail.units = units; paint_detail(detail); };
-  select("#detail-options").onclick = (event) => {
-    const option = event.target.closest("[data-quick-count]");
-    if (option) update(Number(option.dataset.quickCount));
+  const counters = select("#detail-counters");
+  counters.onclick = (event) => handle_detail_click(event, detail);
+  counters.oninput = (event) => {
+    const mode = event.target.closest("[data-mode]").dataset.mode, typed = event.target.value;
+    update_detail(detail, mode, typed === "" ? undefined : Math.max(0, parseInt(typed) || 0));
   };
-  select("#detail-minus").onclick = () => update(Math.max(0, (detail.units ?? 1) - 1));
-  select("#detail-plus").onclick = () => update((detail.units ?? 0) + 1);
-  select("#detail-input").oninput = (event) => update(event.target.value === "" ? undefined : Math.max(0, parseInt(event.target.value) || 0));
   select("#detail-back").onclick = close_sheet;
   select("#detail-save").onclick = () => save_detail(detail);
 }
 
+function handle_detail_click(event, detail) {
+  const mode = event.target.closest("[data-mode]")?.dataset.mode, current = detail.units[mode];
+  const option = event.target.closest("[data-quick-count]");
+  if (option) return update_detail(detail, mode, Number(option.dataset.quickCount));
+  const step_button = event.target.closest("[data-detail-step]");
+  if (step_button) update_detail(detail, mode, Math.max(0, (current ?? 0) + Number(step_button.dataset.detailStep)));
+}
+
+function update_detail(detail, mode, units) {
+  detail.units[mode] = units;
+  paint_detail(detail);
+}
+
 function save_detail({ product, units }) {
-  set_product_count(product.code, units);
+  Object.entries(units).forEach(([mode, mode_units]) => set_product_count(product.code, mode_units, mode));
   close_sheet();
   render();
-  show_toast(units != null ? `${product.code}: ${units}` : "Sin cambios");
+  show_toast(is_product_counted(product.code) ? `${product.code}: ${product_units(product.code)}` : "Sin cambios");
 }
 
 function bind_detail_gallery(product) {

@@ -51,7 +51,6 @@ function render_rows() {
 const brand_group = (brand, products) => `<h3 class="brand-title">${escape_html(brand)}<small>${products.length}</small></h3>${products.map(product_row).join("")}`;
 
 // A product can have every unit with its barcode printed, only some, or none, so each row counts both
-const COUNTER_LABELS = { labeled: "Con código", unlabeled: "Sin código" };
 
 function product_row(product) {
   const code = escape_html(product.code);
@@ -64,10 +63,10 @@ function product_row(product) {
 
 function row_counter(code, mode) {
   const units = mode_count(code, mode), target = `data-code="${escape_html(code)}" data-mode="${mode}"`;
-  return `<span class="row-counter ${mode}"><small>${COUNTER_LABELS[mode]}</small>
-    <button class="minus" data-step="-1" ${target} aria-label="Restar ${COUNTER_LABELS[mode]}">−</button>
-    <input type="number" inputmode="numeric" min="0" placeholder="–" value="${units ?? ""}" data-count-input="${escape_html(code)}" data-mode="${mode}" enterkeyhint="next" aria-label="${COUNTER_LABELS[mode]}">
-    <button class="plus" data-step="1" ${target} aria-label="Sumar ${COUNTER_LABELS[mode]}">+</button>
+  return `<span class="row-counter ${mode}"><small>${COUNT_LABELS[mode]}</small>
+    <button class="minus" data-step="-1" ${target} aria-label="Restar ${COUNT_LABELS[mode]}">−</button>
+    <input type="number" inputmode="numeric" min="0" placeholder="–" value="${units ?? ""}" data-count-input="${escape_html(code)}" data-mode="${mode}" enterkeyhint="next" aria-label="${COUNT_LABELS[mode]}">
+    <button class="plus" data-step="1" ${target} aria-label="Sumar ${COUNT_LABELS[mode]}">+</button>
   </span>`;
 }
 
