@@ -1,0 +1,32 @@
+{
+  "stores": [
+    { "id": "danubio", "name": "Danubio" },
+    { "id": "san_mateo", "name": "San Mateo" },
+    { "id": "soacha_centro", "name": "Soacha Centro" },
+    { "id": "soacha_parque", "name": "Soacha Parque" },
+    { "id": "terreros", "name": "Terreros" }
+  ],
+  "product_sets": [
+    { "id": "pestaninas", "name": "Pestañinas" }
+  ],
+  "products": [
+    { "id": "DF0001", "set_id": "pestaninas", "barcodes": [], "legacy_code": "P303", "name": "Primer Pestañas Esika", "brand": "Esika" },
+    { "id": "DF0002", "set_id": "pestaninas", "barcodes": ["200118939"], "legacy_code": "P1532", "name": "Mascara De Pestañas Magnetic Lash", "brand": "Cyzone" },
+    { "id": "DF0003", "set_id": "pestaninas", "barcodes": ["200109566"], "legacy_code": "P1533", "name": "Mascara De Pestañas Max Volume Lash", "brand": "Cyzone" },
+    { "id": "DF0004", "set_id": "pestaninas", "barcodes": ["200119225"], "legacy_code": "P545", "name": "Mascara de pestañas Ultra Curl Lash Studio Look", "brand": "Cyzone" },
+    { "id": "DF0005", "set_id": "pestaninas", "barcodes": ["200116082"], "legacy_code": "P426", "name": "Mega Benefit Mega Mascara de Pestañas", "brand": "Esika" },
+    { "id": "DF0006", "set_id": "pestaninas", "barcodes": [], "legacy_code": "P460", "name": "Mega Full Curve Mascara de Pestañas a Prueba de Agua", "brand": "Esika" },
+    { "id": "DF0007", "set_id": "pestaninas", "barcodes": ["200117468"], "legacy_code": "P1129", "name": "Mega Full Size Máscara de Pestañas a Prueba de Agua", "brand": "Esika" },
+    { "id": "DF0008", "set_id": "pestaninas", "barcodes": ["200117467"], "legacy_code": "P1128", "name": "Mega Full Size Máscara de Pestañas Fácil Retirado", "brand": "Esika" },
+    { "id": "DF0009", "set_id": "pestaninas", "barcodes": ["200121137"], "legacy_code": "P1130", "name": "Mega Full Volume 4D Máscara de Pestañas", "brand": "Esika" },
+    { "id": "DF0010", "set_id": "pestaninas", "barcodes": ["200116194"], "legacy_code": "P1131", "name": "Mega Full Volume Máscara de Pestañas", "brand": "Esika" },
+    { "id": "DF0011", "set_id": "pestaninas", "barcodes": ["200116110"], "legacy_code": "P1132", "name": "Mega Tubing Extensions Máscara de Pestañas", "brand": "Esika" },
+    { "id": "DF0012", "set_id": "pestaninas", "barcodes": ["200105071"], "legacy_code": "P164", "name": "Máscara tratante y sérum para pestañas 6 g", "brand": "Lbel" },
+    { "id": "DF0013", "set_id": "pestaninas", "barcodes": [], "legacy_code": "P477", "name": "Mega Black Mascara de Pestañas", "brand": "Maquillaje" },
+    { "id": "DF0014", "set_id": "pestaninas", "barcodes": ["14373"], "legacy_code": "P157", "name": "Mascara De Pestañas Crece Extreme", "brand": "Yanbal" },
+    { "id": "DF0015", "set_id": "pestaninas", "barcodes": ["14390"], "legacy_code": "P1583", "name": "Mascara De Pestañas Iron Infinity", "brand": "Yanbal" },
+    { "id": "DF0016", "set_id": "pestaninas", "barcodes": ["14157"], "legacy_code": "P1581", "name": "Mascara De Pestañas Super Lift", "brand": "Yanbal" },
+    { "id": "DF0017", "set_id": "pestaninas", "barcodes": ["14158"], "legacy_code": "P1582", "name": "Mascara De Pestañas Ultra Resist", "brand": "Yanbal" },
+    { "id": "DF0018", "set_id": "pestaninas", "barcodes": ["13768"], "legacy_code": "P535", "name": "Mascara De Pestañas XL", "brand": "Yanbal" }
+  ]
+}
