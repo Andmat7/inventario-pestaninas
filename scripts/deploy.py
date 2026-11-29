@@ -21,6 +21,8 @@ sys.path.insert(0, str(ROOT / "scripts"))
 # Only what the stores use; mockups and old versions stay out of AWS
 WEB_FILES = ["entrar.html", "subir_fotos.html", "inventario_pestaninas_v6.html", "logo.png"]
 WEB_FOLDERS = ["login", "fotos", "v6", "v3/shared", "v3/app", "v3/styles", "img"]
+# The mockup login lists fake test PINs; it only makes sense without a server
+EXCLUDED_FILES = {"login/app/mock_sessions.js"}
 SAM_FALLBACK = Path("C:/Program Files/Amazon/AWSSAMCLI/bin/sam.cmd")
 
 
@@ -69,7 +71,7 @@ class Deployer:
         files = [ROOT / name for name in WEB_FILES]
         for folder in WEB_FOLDERS:
             files += [path for path in (ROOT / folder).rglob("*") if path.is_file() and not path.name.endswith(".md")]
-        return files
+        return [path for path in files if path.relative_to(ROOT).as_posix() not in EXCLUDED_FILES]
 
     def invalidate_cache(self, distribution_id: str) -> None:
         boto3.client("cloudfront").create_invalidation(DistributionId=distribution_id, InvalidationBatch={
