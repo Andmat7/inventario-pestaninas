@@ -1,8 +1,5 @@
 /* Home screen: top bar, brand filters, progress banner, product grid and bottom navigation */
 .top-bar{display:flex;align-items:center;justify-content:space-between;padding-top:18px}
-.location-button{display:inline-flex;align-items:center;gap:6px;border:0;background:none;font-size:.88rem;font-weight:600;color:var(--ink);cursor:pointer;padding:4px 0}
-.location-button svg:first-child{color:var(--brand)}
-.location-button svg:last-child{color:var(--muted);font-size:.9rem}
 .top-bar-actions{display:flex;align-items:center;gap:12px}
 .avatar{width:38px;height:38px;border-radius:50%;object-fit:cover;border:2px solid #fff;box-shadow:var(--shadow)}
 .greeting{font-size:1.6rem;font-weight:700;margin:16px 0 2px;letter-spacing:-.01em}
