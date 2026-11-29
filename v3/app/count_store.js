@@ -1,12 +1,15 @@
 /* Today's count for the selected store, saved in localStorage */
-// Storage keys and the saved shape ({ counts, sentAt, updatedAt }) are kept from earlier versions so saved counts survive
+// Storage keys and the saved shape ({ counts, sentAt, updatedAt }) are kept from earlier versions so saved counts survive;
+// `counts` holds units with a printed barcode and `unlabeled` the units that still need a label printed
 const STORE_NAME_KEY = "pest_tienda";
+const COUNT_FIELDS = { labeled: "counts", unlabeled: "unlabeled" };
 
 const normalize_text = (text) => String(text || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 const strip_leading_zeros = (code) => String(code).replace(/^0+/, "");
 
 let store_name = read_initial_store_name();
 let daily_count = load_daily_count();
+let counting_mode = "labeled";
 
 function read_initial_store_name() {
   const store_from_url = new URLSearchParams(location.search).get("tienda");
@@ -20,27 +23,30 @@ function select_store(name) {
   daily_count = load_daily_count();
 }
 
-function set_product_count(code, value) {
-  if (value == null || value === "") delete daily_count.counts[code];
-  else daily_count.counts[code] = Math.max(0, parseInt(value) || 0);
+function set_product_count(code, value, mode = counting_mode) {
+  const counts = daily_count[COUNT_FIELDS[mode]];
+  if (value == null || value === "") delete counts[code];
+  else counts[code] = Math.max(0, parseInt(value) || 0);
   daily_count.sentAt = null;
   save_daily_count();
 }
 
-function step_product_count(code, step) {
-  const current = daily_count.counts[code];
+function step_product_count(code, step, mode = counting_mode) {
+  const current = mode_count(code, mode);
   const next = current == null ? (step > 0 ? 1 : 0) : Math.max(0, current + step);
-  set_product_count(code, next);
+  set_product_count(code, next, mode);
 }
 
 function clear_all_counts() {
   daily_count.counts = {};
+  daily_count.unlabeled = {};
   daily_count.sentAt = null;
   save_daily_count();
 }
 
 function set_all_counts_to_zero() {
   PRODUCTS.forEach((product) => (daily_count.counts[product.code] = 0));
+  daily_count.unlabeled = {};
   daily_count.sentAt = null;
   save_daily_count();
 }
@@ -55,9 +61,15 @@ function find_product_by_scan(scanned_code) {
   return PRODUCTS.find((product) => strip_leading_zeros(product.barcode) === code || product.code === code.toUpperCase());
 }
 
-const counted_products = () => Object.keys(daily_count.counts).length;
-const pending_products = () => PRODUCTS.filter((product) => daily_count.counts[product.code] == null).length;
-const total_units = () => Object.values(daily_count.counts).reduce((sum, units) => sum + units, 0);
+const mode_count = (code, mode = counting_mode) => daily_count[COUNT_FIELDS[mode]][code];
+const is_product_counted = (code) => mode_count(code, "labeled") != null || mode_count(code, "unlabeled") != null;
+const product_units = (code) => (mode_count(code, "labeled") ?? 0) + (mode_count(code, "unlabeled") ?? 0);
+const sum_units = (counts) => Object.values(counts).reduce((sum, units) => sum + units, 0);
+
+const counted_products = () => PRODUCTS.filter((product) => is_product_counted(product.code)).length;
+const pending_products = () => PRODUCTS.length - counted_products();
+const total_units = () => sum_units(daily_count.counts) + sum_units(daily_count.unlabeled);
+const labels_to_print = () => sum_units(daily_count.unlabeled);
 
 function today_iso() {
   const date = new Date();
@@ -70,7 +82,8 @@ function daily_count_key() {
 }
 
 function load_daily_count() {
-  return JSON.parse(localStorage.getItem(daily_count_key()) || "null") || { counts: {}, sentAt: null };
+  const saved = JSON.parse(localStorage.getItem(daily_count_key()) || "null");
+  return { counts: {}, unlabeled: {}, sentAt: null, ...saved };
 }
 
 function save_daily_count() {

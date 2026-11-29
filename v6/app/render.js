@@ -11,6 +11,7 @@ const format_time = (timestamp) => new Date(timestamp).toLocaleTimeString("es-CO
 
 function render() {
   render_header();
+  render_mode_switch();
   render_chips();
   render_rows();
   render_send_bar();
@@ -28,6 +29,18 @@ function render_header() {
   select("#progress-subtitle").textContent = `${total_units()} u · ${percent}%`;
   select("#progress-fill").style.width = percent + "%";
   select("#progress").classList.toggle("lit", counted > 0 && counted < total);
+}
+
+function set_counting_mode(mode) {
+  counting_mode = mode;
+  render();
+  show_toast(mode === "labeled" ? "Contando con código de barras" : "Contando sin código: etiquetas por imprimir");
+}
+
+function render_mode_switch() {
+  select_all("#mode-switch [data-mode]").forEach((button) => button.classList.toggle("active", button.dataset.mode === counting_mode));
+  const labels = labels_to_print();
+  select('#mode-switch [data-mode="unlabeled"]').innerHTML = `${ICONS.tag}Sin código${labels ? `<b>${labels}</b>` : ""}`;
 }
 
 function render_chips() {
@@ -51,16 +64,24 @@ function render_rows() {
 const brand_group = (brand, products) => `<h3 class="brand-title">${escape_html(brand)}<small>${products.length}</small></h3>${products.map(product_row).join("")}`;
 
 function product_row(product) {
-  const units = daily_count.counts[product.code], code = escape_html(product.code);
-  return `<div class="quick-row ${units != null ? "done" : ""}" data-code="${code}">
+  const units = mode_count(product.code), code = escape_html(product.code);
+  return `<div class="quick-row ${is_product_counted(product.code) ? "done" : ""}" data-code="${code}">
     <button class="row-photo" data-view="${code}" aria-label="Ver detalle">${photo_tag(product, "box")}<i>${ICONS.check}</i></button>
-    <span class="row-text"><b data-view="${code}">${escape_html(product.name)}</b><small>${code}</small></span>
+    <span class="row-text"><b data-view="${code}">${escape_html(product.name)}</b><small>${code}${other_mode_note(product.code)}</small></span>
     <span class="row-counter">
       <button class="minus" data-step="-1" data-code="${code}" aria-label="Restar">−</button>
       <input type="number" inputmode="numeric" min="0" placeholder="–" value="${units ?? ""}" data-count-input="${code}" enterkeyhint="next" aria-label="Cantidad">
       <button class="plus" data-step="1" data-code="${code}" aria-label="Sumar">+</button>
     </span>
   </div>`;
+}
+
+// Shows the count kept in the other mode so the counter never loses sight of it
+function other_mode_note(code) {
+  const other_mode = counting_mode === "labeled" ? "unlabeled" : "labeled";
+  const units = mode_count(code, other_mode);
+  if (units == null) return "";
+  return `<em>${other_mode === "labeled" ? ICONS.scan : ICONS.tag}${units} ${other_mode === "labeled" ? "con código" : "sin código"}</em>`;
 }
 
 function render_send_bar() {
@@ -75,7 +96,7 @@ function filtered_products() {
 }
 
 function matches_filter(product) {
-  if (active_filter === PENDING_FILTER) return daily_count.counts[product.code] == null;
+  if (active_filter === PENDING_FILTER) return !is_product_counted(product.code);
   return active_filter === ALL_BRANDS || product.brand === active_filter;
 }
 

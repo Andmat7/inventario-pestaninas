@@ -44,3 +44,9 @@
 .send-bar-inner{max-width:640px;margin:0 auto;display:flex;gap:10px}
 .send-bar .square-button{width:54px;height:54px;border-radius:50%}
 .send-bar .pill-button{flex:1}
+
+.mode-switch{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:10px;padding:4px;background:var(--soft);border-radius:999px}
+.mode-switch button{display:flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:999px;padding:9px 10px;background:none;color:var(--brand-ink);font-size:.82rem;font-weight:700;cursor:pointer}
+.mode-switch button.active{background:var(--gradient);color:#fff;box-shadow:0 4px 12px rgba(214,67,143,.25)}
+.mode-switch b{min-width:20px;padding:1px 6px;border-radius:999px;background:var(--card);color:var(--brand-ink);font-size:.7rem}
+.row-text em{display:inline-flex;align-items:center;gap:3px;margin-left:6px;font-style:normal;font-weight:600;color:var(--muted)}

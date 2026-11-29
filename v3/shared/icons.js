@@ -13,6 +13,7 @@ const ICONS = {
   check: create_icon('<path d="m5 12 5 5 9-10"/>'),
   plus: create_icon('<path d="M12 5v14M5 12h14"/>'),
   cloud: create_icon('<path d="M7 18a4 4 0 0 1-.5-8A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9Z"/>'),
+  tag: create_icon('<path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9Z"/><circle cx="8" cy="8" r="1.5"/>'),
   pin: create_icon('<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11Z"/><circle cx="12" cy="10" r="2.5"/>'),
   chevron_down: create_icon('<path d="m6 9 6 6 6-6"/>'),
   chevron_left: create_icon('<path d="m15 18-6-6 6-6"/>'),

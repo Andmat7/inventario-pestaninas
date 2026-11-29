@@ -24,6 +24,8 @@ function bind_events() {
 function handle_document_click(event) {
   const filter_button = event.target.closest("[data-filter]");
   if (filter_button) return set_filter(filter_button.dataset.filter);
+  const mode_button = event.target.closest("[data-mode]");
+  if (mode_button) return set_counting_mode(mode_button.dataset.mode);
   const view_target = event.target.closest("[data-view]");
   if (view_target) return open_product_detail(view_target.dataset.view);
   const step_button = event.target.closest("[data-step]");
@@ -57,7 +59,8 @@ function next_product_code(code) {
   return products[index + 1]?.code;
 }
 
-/* Keyboard-style barcode scanners type the code and press Enter: each read adds 1 */
+/* Keyboard-style barcode scanners type the code and press Enter: each read adds 1 to "con código",
+   since a unit that scans has its barcode printed whatever mode is selected */
 function handle_scan(event) {
   if (event.key !== "Enter") return;
   const scanned = event.target.value.trim();
@@ -65,9 +68,9 @@ function handle_scan(event) {
   const product = find_product_by_scan(scanned);
   if (!product) return show_toast("Código no encontrado");
   event.target.value = "";
-  step_product_count(product.code, 1);
+  step_product_count(product.code, 1, "labeled");
   render();
-  show_toast(`${product.code}: ${daily_count.counts[product.code]}`);
+  show_toast(`${product.code}: ${mode_count(product.code, "labeled")} con código`);
   flash_product_row(product.code);
 }
 

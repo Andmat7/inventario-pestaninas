@@ -18,7 +18,7 @@ function close_sheet() {
 function open_product_detail(code) {
   const product = PRODUCTS.find((item) => item.code === code);
   if (!product) return;
-  const detail = { product, units: daily_count.counts[product.code] };
+  const detail = { product, units: mode_count(product.code) };
   open_sheet(detail_template(product));
   paint_detail(detail);
   bind_detail_controls(detail);

@@ -12,3 +12,5 @@ html.night .row-counter input{background:var(--background);color:var(--ink)}
 html.night .row-counter input::placeholder{color:rgba(251,238,246,.38)}
 html.night .brand-title small{background:var(--pill);color:var(--brand-ink)}
 html.night .send-bar{background:linear-gradient(180deg,transparent,var(--background) 40%)}
+html.night .mode-switch{background:var(--pill)}
+html.night .mode-switch button.active{background:var(--call-to-action);color:#120c24}
