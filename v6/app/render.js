@@ -14,7 +14,6 @@ function render() {
   render_chips();
   render_rows();
   render_send_bar();
-  render_viewer_count();
 }
 
 function set_filter(filter) {
@@ -54,7 +53,7 @@ const brand_group = (brand, products) => `<h3 class="brand-title">${escape_html(
 function product_row(product) {
   const units = daily_count.counts[product.code], code = escape_html(product.code);
   return `<div class="quick-row ${units != null ? "done" : ""}" data-code="${code}">
-    <button class="row-photo" data-view="${code}" aria-label="Ver foto grande">${photo_image(product, "box")}<i>${ICONS.check}</i></button>
+    <button class="row-photo" data-view="${code}" aria-label="Ver detalle">${photo_tag(product, "box")}<i>${ICONS.check}</i></button>
     <span class="row-text"><b data-view="${code}">${escape_html(product.name)}</b><small>${code}</small></span>
     <span class="row-counter">
       <button class="minus" data-step="-1" data-code="${code}" aria-label="Restar">−</button>
@@ -62,15 +61,6 @@ function product_row(product) {
       <button class="plus" data-step="1" data-code="${code}" aria-label="Sumar">+</button>
     </span>
   </div>`;
-}
-
-/* Product photos: own photo → default photo → hidden, so a missing file never shows a broken icon */
-const photo_url = (product, kind) => PRODUCT_PHOTOS[product.code]?.[kind] || DEFAULT_PHOTOS[kind];
-
-function photo_image(product, kind, id = "") {
-  const id_attribute = id ? `id="${id}"` : "";
-  const fallback = `this.onerror=()=>this.style.visibility='hidden';this.src='${DEFAULT_PHOTOS[kind]}'`;
-  return `<img ${id_attribute} loading="lazy" alt="${escape_html(product.name)}" src="${photo_url(product, kind)}" onerror="${fallback}">`;
 }
 
 function render_send_bar() {

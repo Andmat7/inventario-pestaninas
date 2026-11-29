@@ -25,7 +25,7 @@ function handle_document_click(event) {
   const filter_button = event.target.closest("[data-filter]");
   if (filter_button) return set_filter(filter_button.dataset.filter);
   const view_target = event.target.closest("[data-view]");
-  if (view_target) return open_photo_viewer(view_target.dataset.view);
+  if (view_target) return open_product_detail(view_target.dataset.view);
   const step_button = event.target.closest("[data-step]");
   if (!step_button) return;
   step_product_count(step_button.dataset.code, Number(step_button.dataset.step));
@@ -44,7 +44,6 @@ function handle_count_enter(event) {
   const code = event.target.dataset?.countInput;
   if (code == null || event.key !== "Enter") return;
   event.preventDefault();
-  if (event.target.closest("#sheet")) return save_viewer_count(code, event.target.value);
   const next_code = next_product_code(code);
   set_product_count(code, event.target.value);
   render();

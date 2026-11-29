@@ -4,7 +4,7 @@ html.night .quick-progress .progress{background:rgba(255,255,255,.1)}
 html.night .quick-row{background:linear-gradient(180deg,var(--card-2),var(--card));border-color:rgba(255,255,255,.04);box-shadow:0 10px 26px rgba(0,0,0,.25)}
 html.night .quick-row.done{border-color:rgba(107,70,240,.35)}
 html.night .quick-row.flash{border-color:var(--brand)}
-html.night .row-photo,html.night .viewer-photo{background:#fff;border:2px solid var(--brand-light)}
+html.night .row-photo{background:#fff;border:2px solid var(--brand-light)}
 html.night .row-photo i{background:rgba(126,240,180,.85);color:#06301c}
 html.night .row-counter .minus{background:var(--pill);color:var(--ink);border:0}
 html.night .row-counter .plus{background:var(--call-to-action);color:#120c24;box-shadow:0 6px 18px rgba(107,70,240,.4)}
