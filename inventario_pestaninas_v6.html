@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="v3/styles/sheets.css?v=9">
 <link rel="stylesheet" href="v3/styles/welcome.css?v=9">
 <link rel="stylesheet" href="v3/styles/night.css?v=9">
-<link rel="stylesheet" href="v6/styles/quick.css?v=9">
+<link rel="stylesheet" href="v6/styles/quick.css?v=10">
 <link rel="stylesheet" href="v6/styles/quick_night.css?v=9">
 </head>
 <body>
@@ -26,13 +26,13 @@
     <button class="location-button" id="store"></button>
     <div class="quick-top-actions">
       <a class="compare-button" href="subir_fotos.html" title="Subir fotos de productos"><span data-icon="plus"></span>Fotos</a>
-      <a class="compare-button" href="inventario_pestaninas_v3.html" title="Ver la versión anterior"><span data-icon="reset"></span>Anterior</a>
       <button class="night-button" data-night-toggle></button>
     </div>
   </div>
   <div class="quick-progress">
     <div class="quick-progress-text"><b id="progress-title"></b><span id="progress-subtitle"></span></div>
     <div class="progress" id="progress"><i id="progress-fill"><b class="spark-trail"></b><b class="spark"></b></i></div>
+    <p class="sync-status" id="sync-status" role="status"></p>
   </div>
   <div class="search-row">
     <label class="search-box"><span data-icon="search"></span>
@@ -57,14 +57,17 @@
 <script src="v3/shared/icons.js?v=9"></script>
 <script src="v3/shared/theme.js?v=9"></script>
 <script src="v3/shared/toast.js?v=9"></script>
-<script src="v3/app/catalog.js?v=9"></script>
-<script src="v3/app/count_store.js?v=9"></script>
+<script src="login/app/session_store.js?v=10"></script>
+<script src="login/app/api_client.js?v=10"></script>
+<script src="v6/app/catalog_from_api.js?v=10"></script>
+<script src="v3/app/count_store.js?v=10"></script>
 <script src="v3/app/report.js?v=9"></script>
 <script src="v3/app/photos.js?v=9"></script>
 <script src="v6/app/brand_accordion.js?v=9"></script>
-<script src="v6/app/render.js?v=9"></script>
+<script src="v6/app/render.js?v=10"></script>
 <script src="v3/app/sheets.js?v=9"></script>
-<script src="v6/app/store_picker.js?v=9"></script>
-<script src="v6/app/app.js?v=9"></script>
+<script src="v6/app/store_session.js?v=10"></script>
+<script src="v6/app/count_sync.js?v=10"></script>
+<script src="v6/app/app.js?v=10"></script>
 </body>
 </html>

@@ -25,32 +25,41 @@
 <header class="quick-header">
   <div class="quick-top">
     <a class="compare-button" href="inventario_pestaninas_v6.html"><span data-icon="chevron_left"></span>Conteo</a>
-    <button class="night-button" data-night-toggle></button>
+    <div class="quick-top-actions">
+      <span class="store-chip"><span data-icon="pin"></span><b id="store-name"></b></span>
+      <button class="night-button" id="logout" title="Salir"><span data-icon="logout"></span></button>
+      <button class="night-button" data-night-toggle></button>
+    </div>
   </div>
-  <h1 class="upload-title">Fotos de productos</h1>
-  <p class="mockup-note"><span data-icon="sparkle"></span>Mockup: las fotos solo se ven aquí y se pierden al recargar.</p>
+  <h1 class="upload-title">Fotos de pestañinas</h1>
   <div class="quick-progress">
     <div class="quick-progress-text"><b id="progress-title"></b><span id="progress-subtitle"></span></div>
     <div class="upload-progress"><i id="progress-fill"></i></div>
+  </div>
+  <div class="search-row">
+    <label class="search-box"><span data-icon="search"></span>
+      <input id="search" type="search" placeholder="Buscar por código o escanear…" autocomplete="off" enterkeyhint="search">
+    </label>
   </div>
   <div class="chips" id="chips"></div>
 </header>
 
 <main class="quick-list" id="product-list"></main>
 
-<nav class="send-bar"><div class="send-bar-inner">
-  <button class="pill-button" id="save"></button>
-</div></nav>
-
+<div class="backdrop" id="backdrop"></div>
+<div class="sheet" id="sheet"></div>
 <input type="file" accept="image/*" id="photo-picker" hidden>
 <div class="toast" id="toast"></div>
 
 <script src="v3/shared/icons.js"></script>
 <script src="v3/shared/theme.js"></script>
 <script src="v3/shared/toast.js"></script>
-<script src="v3/app/catalog.js"></script>
-<script src="fotos/app/upload_store.js"></script>
+<script src="login/app/session_store.js"></script>
+<script src="login/app/api_client.js"></script>
+<script src="fotos/app/photo_state.js"></script>
+<script src="fotos/app/photo_api.js"></script>
 <script src="fotos/app/render.js"></script>
+<script src="fotos/app/confirm_sheet.js"></script>
 <script src="fotos/app/app.js"></script>
 </body>
 </html>

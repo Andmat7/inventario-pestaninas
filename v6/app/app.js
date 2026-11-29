@@ -1,9 +1,17 @@
-/* Starts the quick count: scanner, counters and keyboard flow */
-function start_app() {
+/* Starts the quick count for the logged-in store: catalog from the API, scanner, counters and keyboard flow */
+async function start_app() {
+  const session = require_session();
+  if (!session) return;
   paint_icon_placeholders();
+  select_store(session.store.name);
+  try {
+    await load_catalog();
+  } catch (error) {
+    show_toast(error.message);
+  }
   bind_events();
   render();
-  if (!store_name) show_welcome();
+  start_count_sync();
 }
 
 function bind_events() {

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fdf7fa">
+<!-- Applies night mode before painting so the page never flashes in day colors -->
+<script>if(localStorage.getItem("pest_v3_noche")==="1")document.documentElement.classList.add("night")</script>
+<title>DIFER · Entrar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="v3/styles/tokens.css">
+<link rel="stylesheet" href="v3/styles/base.css">
+<link rel="stylesheet" href="v3/styles/controls.css">
+<link rel="stylesheet" href="v3/styles/sheets.css">
+<link rel="stylesheet" href="v3/styles/welcome.css">
+<link rel="stylesheet" href="v3/styles/night.css">
+<link rel="stylesheet" href="login/styles/login.css">
+<link rel="stylesheet" href="login/styles/login_night.css">
+</head>
+<body>
+
+<header class="login-header">
+  <p class="wordmark">DIFER</p>
+  <button class="night-button" data-night-toggle></button>
+</header>
+
+<main class="login-screen" id="login-screen"></main>
+
+<script src="v3/shared/icons.js"></script>
+<script src="v3/shared/theme.js"></script>
+<script src="login/app/session_store.js"></script>
+<script src="login/app/api_client.js"></script>
+<script src="login/app/session_api.js"></script>
+<script src="login/app/render.js"></script>
+<script src="login/app/app.js"></script>
+</body>
+</html>

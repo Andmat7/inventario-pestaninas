@@ -107,6 +107,6 @@ function matches_filter(product) {
 
 function matches_query(product, query) {
   if (!query) return true;
-  const text = normalize_text(`${product.name} ${product.code} ${product.brand}`);
+  const text = normalize_text(`${product.name} ${product.code} ${product.legacy_code ?? ""} ${product.brand}`);
   return text.includes(query) || strip_leading_zeros(product.barcode).includes(strip_leading_zeros(query));
 }

@@ -1,4 +1,4 @@
-/* Paints the upload screen: progress, brand chips, one row per product with a slot per photo */
+/* Paints the photo screen: progress, brand chips, one row per product with a slot per photo */
 const ALL_BRANDS = "Todas";
 const MISSING_FILTER = "__missing";
 
@@ -11,7 +11,6 @@ function render() {
   render_progress();
   render_chips();
   render_rows();
-  render_save_bar();
 }
 
 function set_filter(filter) {
@@ -20,25 +19,25 @@ function set_filter(filter) {
 }
 
 function render_progress() {
-  const complete = complete_products(), total = PRODUCTS.length;
-  select("#progress-title").textContent = `${complete} de ${total} con fotos`;
-  select("#progress-subtitle").textContent = `${picked_photo_total()} fotos`;
-  select("#progress-fill").style.width = Math.round((complete / total) * 100) + "%";
+  const complete = complete_products(), total = photo_state.products.length;
+  select("#progress-title").textContent = `${complete}/${total} completos`;
+  select("#progress-subtitle").textContent = `${saved_photo_total()} fotos`;
+  select("#progress-fill").style.width = (total ? Math.round((complete / total) * 100) : 0) + "%";
 }
 
 function render_chips() {
-  const filters = [ALL_BRANDS, MISSING_FILTER, ...new Set(PRODUCTS.map((product) => product.brand))];
+  const filters = [ALL_BRANDS, MISSING_FILTER, ...new Set(photo_state.products.map((product) => product.brand))];
   select("#chips").innerHTML = filters.map(chip_button).join("");
 }
 
 function chip_button(filter) {
-  const missing = PRODUCTS.length - complete_products();
-  const label = filter === MISSING_FILTER ? `${ICONS.hourglass}Faltan ${missing}` : escape_html(filter);
+  const missing = photo_state.products.length - complete_products();
+  const label = filter === MISSING_FILTER ? `${ICONS.hourglass}Faltan fotos (${missing})` : escape_html(filter);
   return `<button class="option ${filter === active_filter ? "active" : ""}" data-filter="${escape_html(filter)}">${label}</button>`;
 }
 
 function render_rows() {
-  const products = PRODUCTS.filter(matches_filter);
+  const products = photo_state.products.filter(matches_filter);
   select("#product-list").innerHTML = products.length
     ? products.map(upload_row).join("")
     : `<div class="empty-state">¡Todos tienen fotos! 🎉</div>`;
@@ -50,25 +49,37 @@ function matches_filter(product) {
 }
 
 function upload_row(product) {
-  const code = escape_html(product.code);
-  return `<div class="upload-row ${is_product_complete(product) ? "done" : ""}">
-    <span class="row-text"><b>${escape_html(product.name)}</b><small>${code} · ${escape_html(product.brand)}</small></span>
-    <span class="photo-slots">${PHOTO_KINDS.map((photo_kind) => photo_slot(product.code, photo_kind)).join("")}</span>
+  const codes = [product.id, product.barcodes[0], product.legacy_code].filter(Boolean).map(escape_html).join(" · ");
+  return `<div class="upload-row ${is_product_complete(product) ? "done" : ""}" data-product-row="${escape_html(product.id)}">
+    <span class="row-text"><b>${escape_html(product.name)}</b><small>${codes} · ${escape_html(product.brand)}</small></span>
+    <span class="photo-slots">${PHOTO_KINDS.map((photo_kind) => photo_slot(product, photo_kind)).join("")}</span>
   </div>`;
 }
 
-function photo_slot(code, { kind, label }) {
-  const url = picked_photo_url(code, kind), target = `data-code="${escape_html(code)}" data-kind="${kind}"`;
-  if (!url) return `<button class="photo-slot empty" data-pick ${target}>${ICONS.plus}<small>${label}</small></button>`;
+function photo_slot(product, { kind, label }) {
+  const target = `data-product="${escape_html(product.id)}" data-kind="${kind}"`;
+  const upload = slot_upload(product.id, kind), saved = saved_photo(product, kind);
+  if (upload) return upload_slot(upload, target, label);
+  if (!saved) return `<button class="photo-slot empty" data-pick ${target}>${ICONS.plus}<small>${label}</small></button>`;
   return `<span class="photo-slot filled">
-    <button data-pick ${target} aria-label="Cambiar foto ${label}"><img src="${url}" alt="${label}"></button>
+    <button data-replace ${target} aria-label="Cambiar foto ${label}"><img src="${escape_html(saved.url)}" alt="${label}"></button>
     <button class="remove-photo" data-remove ${target} aria-label="Quitar foto ${label}">${ICONS.close}</button>
     <small>${label}</small>
   </span>`;
 }
 
-function render_save_bar() {
-  const total = picked_photo_total();
-  select("#save").innerHTML = `${ICONS.cloud}${total ? `Guardar ${total} fotos` : "Elige fotos para guardar"}`;
-  select("#save").classList.toggle("ghost", !total);
+function upload_slot(upload, target, label) {
+  const preview = `<img src="${upload.preview_url}" alt="${label}">`;
+  if (upload.status === "failed") {
+    return `<span class="photo-slot failed"><button data-retry ${target} aria-label="Reintentar ${label}">${preview}<i>${ICONS.reset}</i></button><small>Reintentar</small></span>`;
+  }
+  return `<span class="photo-slot uploading" style="--progress:${upload.progress}%">${preview}<i class="slot-progress"></i><small>Subiendo ${upload.progress}%</small></span>`;
+}
+
+function flash_product_row(product_id) {
+  const row = select(`[data-product-row="${CSS.escape(product_id)}"]`);
+  if (!row) return;
+  row.classList.add("flash");
+  row.scrollIntoView({ block: "center", behavior: "smooth" });
+  setTimeout(() => row.classList.remove("flash"), 1200);
 }
