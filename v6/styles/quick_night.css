@@ -8,9 +8,8 @@ html.night .row-photo{background:#fff;border:2px solid var(--brand-light)}
 html.night .row-photo i{background:rgba(126,240,180,.85);color:#06301c}
 html.night .row-counter .minus{background:var(--pill);color:var(--ink);border:0}
 html.night .row-counter .plus{background:var(--call-to-action);color:#120c24;box-shadow:0 6px 18px rgba(107,70,240,.4)}
-html.night .row-counter input{background:var(--background);color:var(--ink)}
+html.night .row-counter input{background:var(--background-2);color:var(--ink)}
 html.night .row-counter input::placeholder{color:rgba(251,238,246,.38)}
 html.night .brand-title small{background:var(--pill);color:var(--brand-ink)}
 html.night .send-bar{background:linear-gradient(180deg,transparent,var(--background) 40%)}
-html.night .mode-switch{background:var(--pill)}
-html.night .mode-switch button.active{background:var(--call-to-action);color:#120c24}
+html.night .row-counter{background:rgba(255,255,255,.05)}

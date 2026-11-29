@@ -24,34 +24,37 @@ function bind_events() {
 function handle_document_click(event) {
   const filter_button = event.target.closest("[data-filter]");
   if (filter_button) return set_filter(filter_button.dataset.filter);
-  const mode_button = event.target.closest("[data-mode]");
-  if (mode_button) return set_counting_mode(mode_button.dataset.mode);
   const view_target = event.target.closest("[data-view]");
   if (view_target) return open_product_detail(view_target.dataset.view);
   const step_button = event.target.closest("[data-step]");
   if (!step_button) return;
-  step_product_count(step_button.dataset.code, Number(step_button.dataset.step));
+  step_product_count(step_button.dataset.code, Number(step_button.dataset.step), step_button.dataset.mode);
   render();
 }
 
 function handle_count_change(event) {
-  const code = event.target.dataset?.countInput;
+  const { countInput: code, mode } = event.target.dataset ?? {};
   if (code == null) return;
-  set_product_count(code, event.target.value);
+  set_product_count(code, event.target.value, mode);
   render();
 }
 
-/* Typing a number and pressing Enter saves it and jumps to the next product, so the keyboard never closes */
+/* Typing a number and pressing Enter saves it and jumps "con código" → "sin código" → next product, so the keyboard never closes */
 function handle_count_enter(event) {
-  const code = event.target.dataset?.countInput;
+  const { countInput: code, mode } = event.target.dataset ?? {};
   if (code == null || event.key !== "Enter") return;
   event.preventDefault();
-  const next_code = next_product_code(code);
-  set_product_count(code, event.target.value);
+  const next = next_counter(code, mode);
+  set_product_count(code, event.target.value, mode);
   render();
-  const next_input = next_code && select(`[data-count-input="${CSS.escape(next_code)}"]`);
+  const next_input = next.code && select(`[data-count-input="${CSS.escape(next.code)}"][data-mode="${next.mode}"]`);
   if (next_input) next_input.focus();
   else show_toast(pending_products() ? `Faltan ${pending_products()}` : "¡Todo contado! 🎉");
+}
+
+function next_counter(code, mode) {
+  if (mode === "labeled") return { code, mode: "unlabeled" };
+  return { code: next_product_code(code), mode: "labeled" };
 }
 
 function next_product_code(code) {
@@ -60,7 +63,7 @@ function next_product_code(code) {
 }
 
 /* Keyboard-style barcode scanners type the code and press Enter: each read adds 1 to "con código",
-   since a unit that scans has its barcode printed whatever mode is selected */
+   since a unit that scans has its barcode printed */
 function handle_scan(event) {
   if (event.key !== "Enter") return;
   const scanned = event.target.value.trim();

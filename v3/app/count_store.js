@@ -9,7 +9,6 @@ const strip_leading_zeros = (code) => String(code).replace(/^0+/, "");
 
 let store_name = read_initial_store_name();
 let daily_count = load_daily_count();
-let counting_mode = "labeled";
 
 function read_initial_store_name() {
   const store_from_url = new URLSearchParams(location.search).get("tienda");
@@ -23,7 +22,7 @@ function select_store(name) {
   daily_count = load_daily_count();
 }
 
-function set_product_count(code, value, mode = counting_mode) {
+function set_product_count(code, value, mode = "labeled") {
   const counts = daily_count[COUNT_FIELDS[mode]];
   if (value == null || value === "") delete counts[code];
   else counts[code] = Math.max(0, parseInt(value) || 0);
@@ -31,7 +30,7 @@ function set_product_count(code, value, mode = counting_mode) {
   save_daily_count();
 }
 
-function step_product_count(code, step, mode = counting_mode) {
+function step_product_count(code, step, mode = "labeled") {
   const current = mode_count(code, mode);
   const next = current == null ? (step > 0 ? 1 : 0) : Math.max(0, current + step);
   set_product_count(code, next, mode);
@@ -61,7 +60,7 @@ function find_product_by_scan(scanned_code) {
   return PRODUCTS.find((product) => strip_leading_zeros(product.barcode) === code || product.code === code.toUpperCase());
 }
 
-const mode_count = (code, mode = counting_mode) => daily_count[COUNT_FIELDS[mode]][code];
+const mode_count = (code, mode = "labeled") => daily_count[COUNT_FIELDS[mode]][code];
 const is_product_counted = (code) => mode_count(code, "labeled") != null || mode_count(code, "unlabeled") != null;
 const product_units = (code) => (mode_count(code, "labeled") ?? 0) + (mode_count(code, "unlabeled") ?? 0);
 const sum_units = (counts) => Object.values(counts).reduce((sum, units) => sum + units, 0);
