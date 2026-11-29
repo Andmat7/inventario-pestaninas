@@ -17,8 +17,12 @@
 .chips .option{flex:none;min-width:0;padding:7px 14px;font-size:.8rem;display:inline-flex;align-items:center;gap:5px}
 
 .quick-list{max-width:640px;margin:0 auto;padding:4px 16px 0}
-.brand-title{display:flex;align-items:center;gap:8px;margin:16px 4px 8px;font-size:.78rem;font-weight:700;color:var(--brand-ink);text-transform:uppercase;letter-spacing:.06em}
-.brand-title small{background:var(--soft);color:var(--brand-ink);border-radius:999px;padding:2px 8px;font-size:.7rem;letter-spacing:0}
+.brand-title{display:flex;align-items:center;gap:8px;width:calc(100% - 8px);margin:16px 4px 8px;padding:6px 0;border:0;background:none;font:inherit;font-size:.78rem;font-weight:700;color:var(--brand-ink);text-transform:uppercase;letter-spacing:.06em;text-align:left;cursor:pointer}
+.brand-title svg,.fold-all svg{width:16px;height:16px;flex:none;transform:rotate(-90deg);transition:transform .2s}
+.brand-title.open svg{transform:none}
+.brand-title small{margin-left:auto;background:var(--soft);color:var(--brand-ink);border-radius:999px;padding:2px 8px;font-size:.7rem;letter-spacing:0}
+.fold-all{display:flex;align-items:center;gap:4px;margin:10px 4px -6px auto;padding:4px 10px;border:0;border-radius:999px;background:var(--soft);color:var(--brand-ink);font:inherit;font-size:.74rem;font-weight:700;cursor:pointer}
+.fold-all svg{transform:none}
 .empty-state{text-align:center;color:var(--muted);padding:48px 0}
 
 .quick-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:var(--card);border-radius:18px;padding:8px;margin-bottom:8px;box-shadow:var(--shadow);border:2px solid transparent;transition:border-color .2s}

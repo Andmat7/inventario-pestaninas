@@ -26,10 +26,19 @@ function handle_document_click(event) {
   if (filter_button) return set_filter(filter_button.dataset.filter);
   const view_target = event.target.closest("[data-view]");
   if (view_target) return open_product_detail(view_target.dataset.view);
+  if (handle_fold_click(event)) return render_rows();
   const step_button = event.target.closest("[data-step]");
   if (!step_button) return;
   step_product_count(step_button.dataset.code, Number(step_button.dataset.step), step_button.dataset.mode);
   render();
+}
+
+function handle_fold_click(event) {
+  const brand_button = event.target.closest("[data-brand]");
+  if (brand_button) toggle_brand(brand_button.dataset.brand);
+  const fold_all = event.target.closest("[data-fold-all]");
+  if (fold_all) toggle_all_brands(JSON.parse(fold_all.dataset.foldAll));
+  return Boolean(brand_button || fold_all);
 }
 
 function handle_count_change(event) {
@@ -58,7 +67,7 @@ function next_counter(code, mode) {
 }
 
 function next_product_code(code) {
-  const products = filtered_products(), index = products.findIndex((product) => product.code === code);
+  const products = visible_products(), index = products.findIndex((product) => product.code === code);
   return products[index + 1]?.code;
 }
 
@@ -72,6 +81,7 @@ function handle_scan(event) {
   if (!product) return show_toast("Código no encontrado");
   event.target.value = "";
   step_product_count(product.code, 1, "labeled");
+  open_brand(product.brand);
   render();
   show_toast(`${product.code}: ${mode_count(product.code, "labeled")} con código`);
   flash_product_row(product.code);

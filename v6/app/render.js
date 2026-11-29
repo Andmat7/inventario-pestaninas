@@ -43,12 +43,25 @@ function chip_button(filter) {
 function render_rows() {
   const products = filtered_products();
   const empty_message = active_filter === PENDING_FILTER ? "¡Todo contado! 🎉" : "Sin resultados 🔍";
+  const groups = Object.entries(group_by_brand(products));
   select("#product-list").innerHTML = products.length
-    ? Object.entries(group_by_brand(products)).map(([brand, items]) => brand_group(brand, items)).join("")
+    ? fold_all_button(groups.map(([brand]) => brand)) + groups.map(([brand, items]) => brand_group(brand, items)).join("")
     : `<div class="empty-state">${empty_message}</div>`;
 }
 
-const brand_group = (brand, products) => `<h3 class="brand-title">${escape_html(brand)}<small>${products.length}</small></h3>${products.map(product_row).join("")}`;
+function fold_all_button(brands) {
+  if (search_query() || brands.length < 2) return "";
+  const label = are_all_folded(brands) ? "Abrir todas" : "Cerrar todas";
+  return `<button class="fold-all" data-fold-all="${escape_html(JSON.stringify(brands))}">${ICONS.chevron_down}${label}</button>`;
+}
+
+function brand_group(brand, products) {
+  const is_open = is_brand_open(brand, search_query());
+  const counted = products.filter((product) => is_product_counted(product.code)).length;
+  return `<button class="brand-title ${is_open ? "open" : ""}" data-brand="${escape_html(brand)}" aria-expanded="${is_open}">
+    ${ICONS.chevron_down}${escape_html(brand)}<small>${counted}/${products.length}</small>
+  </button>${is_open ? products.map(product_row).join("") : ""}`;
+}
 
 // A product can have every unit with its barcode printed, only some, or none, so each row counts both
 
@@ -79,9 +92,13 @@ function render_send_bar() {
 }
 
 function filtered_products() {
-  const query = normalize_text(select("#search").value.trim());
+  const query = search_query();
   return PRODUCTS.filter((product) => matches_filter(product) && matches_query(product, query));
 }
+
+const visible_products = () => filtered_products().filter((product) => is_brand_open(product.brand, search_query()));
+
+const search_query = () => normalize_text(select("#search").value.trim());
 
 function matches_filter(product) {
   if (active_filter === PENDING_FILTER) return !is_product_counted(product.code);
