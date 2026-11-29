@@ -1,0 +1,17 @@
+/* Photo upload layout: title, mockup note, progress and product rows with two photo slots */
+.upload-title{margin:12px 0 2px;font-size:1.25rem;font-weight:800}
+.mockup-note{display:flex;align-items:center;gap:6px;margin:0;font-size:.76rem;color:var(--brand-ink);background:var(--soft);border-radius:12px;padding:7px 10px}
+.upload-progress{margin-top:6px;height:7px;border-radius:9px;background:var(--soft)}
+.upload-progress i{display:block;height:100%;width:0;background:var(--gradient);border-radius:9px;transition:width .3s}
+
+.upload-row{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:18px;padding:10px;margin-bottom:8px;box-shadow:var(--shadow);border:2px solid transparent}
+.upload-row.done{border-color:var(--soft-2)}
+.upload-row .row-text b{cursor:default}
+
+.photo-slots{display:flex;gap:8px;flex:none}
+.photo-slot{position:relative;width:64px;display:flex;flex-direction:column;align-items:center;gap:3px}
+.photo-slot small{font-size:.64rem;font-weight:600;color:var(--muted)}
+.photo-slot.empty{height:84px;justify-content:center;border:1.5px dashed var(--soft-2);border-radius:14px;background:var(--background);color:var(--brand);font-size:1.3rem;cursor:pointer;font-family:inherit}
+.photo-slot.filled>button:first-child{width:64px;height:64px;border:0;padding:0;border-radius:14px;overflow:hidden;background:#fff;cursor:pointer}
+.photo-slot img{width:100%;height:100%;object-fit:cover;display:block}
+.remove-photo{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border:2px solid var(--card);border-radius:50%;background:var(--ink);color:var(--card);font-size:.75rem;display:grid;place-items:center;cursor:pointer;padding:0}

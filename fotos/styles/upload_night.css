@@ -1,0 +1,7 @@
+/* Night mode for the photo upload, matching the v3 night palette */
+html.night .upload-progress{background:rgba(255,255,255,.1)}
+html.night .upload-progress i{background:linear-gradient(90deg,#d4c8ff,#9b7bff)}
+html.night .upload-row{background:linear-gradient(180deg,var(--card-2),var(--card));border-color:rgba(255,255,255,.04);box-shadow:0 10px 26px rgba(0,0,0,.25)}
+html.night .upload-row.done{border-color:rgba(107,70,240,.35)}
+html.night .photo-slot.empty{background:var(--background);border-color:var(--pill);color:var(--brand-ink)}
+html.night .mockup-note{background:var(--pill)}
