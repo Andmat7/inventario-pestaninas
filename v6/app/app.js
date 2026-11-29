@@ -1,0 +1,88 @@
+/* Starts the quick count: scanner, counters and keyboard flow */
+function start_app() {
+  paint_icon_placeholders();
+  bind_events();
+  render();
+  if (!store_name) show_welcome();
+}
+
+function bind_events() {
+  const search = select("#search");
+  search.addEventListener("keydown", handle_scan);
+  search.addEventListener("input", render_rows);
+  select("#scan-button").onclick = focus_scanner;
+  select("#store").onclick = show_welcome;
+  select("#reset").onclick = open_reset_sheet;
+  select("#send").onclick = open_send_sheet;
+  select("#backdrop").onclick = close_sheet;
+  document.addEventListener("click", handle_document_click);
+  document.addEventListener("change", handle_count_change);
+  document.addEventListener("keydown", handle_count_enter);
+  document.addEventListener("focusin", (event) => event.target.dataset?.countInput != null && event.target.select());
+}
+
+function handle_document_click(event) {
+  const filter_button = event.target.closest("[data-filter]");
+  if (filter_button) return set_filter(filter_button.dataset.filter);
+  const step_button = event.target.closest("[data-step]");
+  if (!step_button) return;
+  step_product_count(step_button.dataset.code, Number(step_button.dataset.step));
+  render();
+}
+
+function handle_count_change(event) {
+  const code = event.target.dataset?.countInput;
+  if (code == null) return;
+  set_product_count(code, event.target.value);
+  render();
+}
+
+/* Typing a number and pressing Enter saves it and jumps to the next product, so the keyboard never closes */
+function handle_count_enter(event) {
+  const code = event.target.dataset?.countInput;
+  if (code == null || event.key !== "Enter") return;
+  event.preventDefault();
+  const next_code = next_product_code(code);
+  set_product_count(code, event.target.value);
+  render();
+  const next_input = next_code && select(`[data-count-input="${CSS.escape(next_code)}"]`);
+  if (next_input) next_input.focus();
+  else show_toast(pending_products() ? `Faltan ${pending_products()}` : "¡Todo contado! 🎉");
+}
+
+function next_product_code(code) {
+  const products = filtered_products(), index = products.findIndex((product) => product.code === code);
+  return products[index + 1]?.code;
+}
+
+/* Keyboard-style barcode scanners type the code and press Enter: each read adds 1 */
+function handle_scan(event) {
+  if (event.key !== "Enter") return;
+  const scanned = event.target.value.trim();
+  if (!strip_leading_zeros(scanned)) return;
+  const product = find_product_by_scan(scanned);
+  if (!product) return show_toast("Código no encontrado");
+  event.target.value = "";
+  step_product_count(product.code, 1);
+  render();
+  show_toast(`${product.code}: ${daily_count.counts[product.code]}`);
+  flash_product_row(product.code);
+}
+
+function flash_product_row(code) {
+  const row = select(`.quick-row[data-code="${CSS.escape(code)}"]`);
+  if (!row) return;
+  row.classList.add("flash");
+  row.scrollIntoView({ block: "center", behavior: "smooth" });
+  setTimeout(() => row.classList.remove("flash"), 900);
+}
+
+function focus_scanner() {
+  const search = select("#search");
+  search.value = "";
+  search.focus();
+  render_rows();
+  show_toast("Escanea: cada lectura suma 1");
+}
+
+start_app();

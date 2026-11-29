@@ -1,0 +1,14 @@
+/* Night mode for the quick count, matching the v3 night palette */
+html.night .quick-header{background:var(--background-2);box-shadow:0 10px 20px -12px rgba(0,0,0,.6)}
+html.night .quick-progress .progress{background:rgba(255,255,255,.1)}
+html.night .quick-row{background:linear-gradient(180deg,var(--card-2),var(--card));border-color:rgba(255,255,255,.04);box-shadow:0 10px 26px rgba(0,0,0,.25)}
+html.night .quick-row.done{border-color:rgba(107,70,240,.35)}
+html.night .quick-row.flash{border-color:var(--brand)}
+html.night .row-photo{background:#fff}
+html.night .row-photo i{background:rgba(126,240,180,.85);color:#06301c}
+html.night .row-counter .minus{background:var(--pill);color:var(--ink);border:0}
+html.night .row-counter .plus{background:var(--call-to-action);color:#120c24;box-shadow:0 6px 18px rgba(107,70,240,.4)}
+html.night .row-counter input{background:var(--background);color:var(--ink)}
+html.night .row-counter input::placeholder{color:rgba(251,238,246,.38)}
+html.night .brand-title small{background:var(--pill);color:var(--brand-ink)}
+html.night .send-bar{background:linear-gradient(180deg,transparent,var(--background) 40%)}

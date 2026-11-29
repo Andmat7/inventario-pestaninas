@@ -11,6 +11,7 @@
 .square-button{width:50px;height:50px;flex:none;border:0;border-radius:16px;background:#fff;box-shadow:var(--shadow);color:var(--ink);font-size:1.15rem;cursor:pointer;display:grid;place-items:center}
 .bell-button{position:relative;border:0;background:none;color:var(--ink);font-size:1.15rem;cursor:pointer;padding:6px;display:flex}
 .bell-button b{position:absolute;top:0;right:-2px;min-width:16px;height:16px;padding:0 4px;border-radius:9px;background:var(--brand);color:#fff;font-size:.6rem;font-weight:700;display:grid;place-items:center;border:2px solid var(--background)}
+.compare-button{display:inline-flex;align-items:center;gap:5px;text-decoration:none;background:var(--soft);color:var(--brand-ink);font-size:.74rem;font-weight:700;padding:7px 12px;border-radius:999px}
 .night-button{border:0;background:none;color:var(--ink);font-size:1.15rem;cursor:pointer;padding:6px;display:flex}
 
 .options{display:flex;flex-wrap:wrap;gap:8px}

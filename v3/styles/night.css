@@ -56,7 +56,8 @@ html.night .avatar{border-color:var(--card-2)}
 html.night .sheet{background:radial-gradient(100% 40% at 80% 0%,rgba(107,70,240,.3),transparent 70%),var(--background-2);border:1px solid var(--line);border-bottom:0}
 html.night .backdrop{background:rgba(8,2,8,.6);backdrop-filter:blur(3px)}
 html.night .menu button .icon-circle{background:var(--gradient);color:#fff}
-html.night .icon-button{background:var(--pill)}
+html.night .icon-button,html.night .compare-button{background:var(--pill)}
+html.night .compare-button{color:var(--brand-ink)}
 html.night .preview{background:rgba(0,0,0,.25);border:1px solid var(--line)}
 html.night .toast{background:#fff;color:#120c24}
 html.night .price em{background:var(--pill)}
