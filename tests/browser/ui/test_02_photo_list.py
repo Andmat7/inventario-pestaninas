@@ -28,12 +28,12 @@ def test_i10_danubio_sees_18_products_grouped_by_brand(page, open_photo_screen):
 @step("I-11", "I-03", "I-10")
 def test_i11_soacha_parque_sees_the_same_photos_and_can_change_or_remove(page, api, open_photo_screen):
     danubio_token = api.login("danubio")
-    api.upload_photo(danubio_token, "DF0002", "box")
+    api.upload_photo(danubio_token, "DF0002", "wrapped")
     open_photo_screen("soacha_parque")
     expect(page.locator(ROWS)).to_have_count(18)
-    expect(page.locator('[data-replace][data-product="DF0002"][data-kind="box"]')).to_be_visible()
-    expect(page.locator('[data-remove][data-product="DF0002"][data-kind="box"]')).to_be_visible()
-    expect(page.locator('[data-pick][data-product="DF0002"][data-kind="store"]')).to_be_visible()
+    expect(page.locator('[data-replace][data-product="DF0002"][data-kind="wrapped"]')).to_be_visible()
+    expect(page.locator('[data-remove][data-product="DF0002"][data-kind="wrapped"]')).to_be_visible()
+    expect(page.locator('[data-pick][data-product="DF0002"][data-kind="unwrapped"]')).to_be_visible()
 
 
 # One test for the whole screen rule: a code finds its product, and a code shared by two products asks which one

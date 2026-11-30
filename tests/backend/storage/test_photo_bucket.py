@@ -20,7 +20,7 @@ MAX_PHOTO_BYTES = 15 * 1024 * 1024
 
 def upload_jpeg(services, moment: datetime, content: bytes = TWO_MEGABYTES) -> str:
     """Goes through the same signed form the phone uses, and answers the key of the new photo"""
-    upload = PhotoUpload("DF0002", "box", "image/jpeg", len(content))
+    upload = PhotoUpload("DF0002", "wrapped", "image/jpeg", len(content))
     key = upload.key_at(moment, "3f9a")
     form = services.photo_bucket.create_upload_form(upload, key)
     reply = requests.post(form["url"], data=form["fields"], files={"file": ("photo.jpg", content, "image/jpeg")}, timeout=30)
@@ -34,10 +34,10 @@ def policy_conditions(form: dict) -> list:
 
 @step("S-01")
 def test_s01_upload_form_has_key_type_and_size_limit(services):
-    upload = PhotoUpload("DF0002", "box", "image/jpeg", len(TWO_MEGABYTES))
+    upload = PhotoUpload("DF0002", "wrapped", "image/jpeg", len(TWO_MEGABYTES))
     form = services.photo_bucket.create_upload_form(upload, upload.key_at(MOMENT, "3f9a"))
     assert form["url"].endswith("/s3/difer-local-photos")
-    assert form["fields"]["key"] == "photos/DF0002/box/20261128T101500Z-3f9a.jpg"
+    assert form["fields"]["key"] == "photos/DF0002/wrapped/20261128T101500Z-3f9a.jpg"
     assert form["fields"]["Content-Type"] == "image/jpeg"
     assert ["content-length-range", 1, MAX_PHOTO_BYTES] in policy_conditions(form)
 
@@ -52,12 +52,12 @@ def test_s03_photo_details_are_read_from_s3(services):
     key = upload_jpeg(services, MOMENT)
     assert services.photo_bucket.photo_details(key) == (len(TWO_MEGABYTES), "image/jpeg")
     with pytest.raises(UploadNotFound):
-        services.photo_bucket.photo_details("DF0002/box/20991231T000000Z.jpg")
+        services.photo_bucket.photo_details("DF0002/wrapped/20991231T000000Z.jpg")
 
 
 @step("S-04")
 def test_s04_photo_url_is_relative_to_the_site(services):
-    assert photo_url("DF0002/box/20261128T101500Z-3f9a.jpg") == "/photos/DF0002/box/20261128T101500Z-3f9a.jpg"
+    assert photo_url("DF0002/wrapped/20261128T101500Z-3f9a.jpg") == "/photos/DF0002/wrapped/20261128T101500Z-3f9a.jpg"
 
 
 @step("S-05", "S-02")

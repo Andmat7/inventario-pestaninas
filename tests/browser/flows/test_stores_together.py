@@ -3,7 +3,7 @@ from datetime import datetime, timezone
 
 import pytest
 
-from browser.flows.store_pages import new_phone, open_as_store, photo_file, type_pin, upload_slot
+from browser.flows.store_pages import new_phone, open_as_store, photo_file, skip_slot, type_pin, upload_slot
 from cascade import step
 from daily_pins import DailyPins
 from local_environment import TEST_PINS
@@ -26,11 +26,12 @@ def test_f01_stores_log_in_at_once_without_mixing_sessions(browser, browser_cont
 
 
 @step("F-02", "F-01")
-def test_f02_danubio_uploads_all_36_photos(browser, browser_context_args, api):
+def test_f02_danubio_completes_the_18_products(browser, browser_context_args, api):
     page = open_as_store(browser, browser_context_args, api, "danubio", "/subir_fotos.html")
     for product_id in [f"DF{number:04d}" for number in range(1, 19)]:
-        upload_slot(page, product_id, "box")
-        upload_slot(page, product_id, "store")
+        for kind in ["wrapped", "unwrapped", "open"]:
+            upload_slot(page, product_id, kind)
+        skip_slot(page, product_id, "barcode", "not_needed")
     assert page.locator("#progress-title").inner_text() == "18/18 completos"
 
 
@@ -39,22 +40,23 @@ def test_f03_other_stores_see_and_edit_the_same_photos(browser, browser_context_
     phones = {store_id: open_as_store(browser, browser_context_args, api, store_id, "/subir_fotos.html") for store_id in READING_STORES}
     for page in phones.values():
         page.wait_for_selector("[data-replace]")
-        assert page.locator("[data-replace]").count() == 36
-    replace_photo(phones["soacha_parque"], "DF0005", "box")
+        assert page.locator("[data-replace]").count() == 54
+        assert page.locator(".photo-slot.skipped").count() == 18
+    replace_photo(phones["soacha_parque"], "DF0005", "wrapped")
     danubio = open_as_store(browser, browser_context_args, api, "danubio", "/subir_fotos.html")
-    assert photo_source(danubio, "DF0005", "box") == photo_source(phones["soacha_parque"], "DF0005", "box")
+    assert photo_source(danubio, "DF0005", "wrapped") == photo_source(phones["soacha_parque"], "DF0005", "wrapped")
 
 
 @step("F-04", "F-03")
 def test_f04_last_change_of_the_same_photo_wins(browser, browser_context_args, api):
     danubio = open_as_store(browser, browser_context_args, api, "danubio", "/subir_fotos.html")
     terreros = open_as_store(browser, browser_context_args, api, "terreros", "/subir_fotos.html")
-    replace_photo(danubio, "DF0002", "box")
-    replace_photo(terreros, "DF0002", "box")
+    replace_photo(danubio, "DF0002", "wrapped")
+    replace_photo(terreros, "DF0002", "wrapped")
     danubio.reload()
-    assert photo_source(danubio, "DF0002", "box") == photo_source(terreros, "DF0002", "box")
+    assert photo_source(danubio, "DF0002", "wrapped") == photo_source(terreros, "DF0002", "wrapped")
     saved = api.call("GET", "/api/products/DF0002/photos", api.login("danubio")).json()["photos"]
-    assert [photo["uploaded_by"] for photo in saved if photo["kind"] == "box"] == ["terreros"]
+    assert [photo["uploaded_by"] for photo in saved if photo["kind"] == "wrapped"] == ["terreros"]
 
 
 @step("F-05", "F-01")

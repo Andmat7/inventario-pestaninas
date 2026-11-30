@@ -1,10 +1,11 @@
-"""Photo upload in two steps (signed form, then confirm), listing and removal"""
+"""Photo upload in two steps (signed form, then confirm), listing, the reason a slot has no photo, and removal"""
 import secrets
 
 from errors import InvalidRequest
 from handlers.auth import require_session
 from handlers.http import Request, iso_utc
 from models.photo import MAX_PHOTO_BYTES, Photo, PhotoUpload, parse_photo_key, validate_photo_kind, validate_upload
+from models.photo_skip import PhotoSkip
 from storage.photo_bucket import UPLOAD_FORM_SECONDS, photo_url
 from storage.services import Services
 
@@ -39,6 +40,14 @@ def list_product_photos(request: Request, services: Services) -> tuple[int, dict
     product = services.products.get_product(request.path_params["product_id"])
     photos = [photo.public_json(photo_url(photo.key)) for photo in services.photos.get_photos(product.id)]
     return 200, {"product_id": product.id, "photos": photos}
+
+
+def skip_photo(request: Request, services: Services) -> tuple[int, dict]:
+    claims = require_session(request, services)
+    product = services.products.get_product(request.path_params["product_id"])
+    skip = PhotoSkip(product.id, request.path_params["kind"], request.text("reason"), iso_utc(services.now()), claims["store_id"])
+    services.photos.save_skip(skip, product.set_id)
+    return 200, {"product_id": product.id, **skip.public_json()}
 
 
 def delete_photo(request: Request, services: Services) -> tuple[int, None]:

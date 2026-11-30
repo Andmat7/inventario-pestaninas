@@ -55,13 +55,16 @@ def test_e05_local_server_answers_health(base_url):
     reply = requests.get(f"{base_url}/api/health", timeout=10)
     assert reply.status_code == 200
     jsonschema.validate(reply.json(), SCHEMAS["J-01"])
+    # Pages and scripts are asked again on every load, so a change never needs a cache clear
+    for page_file in ["subir_fotos.html", "fotos/app/app.js", "v3/shared/icons.js"]:
+        assert requests.get(f"{base_url}/{page_file}", timeout=10).headers["Cache-Control"] == "no-cache"
 
 
 @step("E-06", "E-04")
 def test_e06_reset_leaves_only_the_seed(local_environment, services):
-    services.photos.save_photo(Photo("DF0002", "box", "DF0002/box/20261128T101500Z-3f9a.jpg", "2026-11-28T10:15:00Z", "danubio"), "pestaninas")
+    services.photos.save_photo(Photo("DF0002", "wrapped", "DF0002/wrapped/20261128T101500Z-3f9a.jpg", "2026-11-28T10:15:00Z", "danubio"), "pestaninas")
     local_environment.reset()
-    assert services.photos.list_photos_of_set("pestaninas") == {}
+    assert services.photos.list_slots_of_set("pestaninas") == {}
     assert len(services.products.list_products_of_set("pestaninas")) == 18
 
 

@@ -67,7 +67,8 @@ class Deployer:
             # Pages and scripts carry Spanish text (ñ, á), so the charset is stated instead of left to the browser
             if content_type.startswith("text/"):
                 content_type += "; charset=utf-8"
-            s3.upload_file(str(path), bucket, key, ExtraArgs={"ContentType": content_type})
+            # no-cache: phones ask again on every visit (a cheap 304 when nothing changed), so a deploy shows without clearing the cache
+            s3.upload_file(str(path), bucket, key, ExtraArgs={"ContentType": content_type, "CacheControl": "no-cache"})
         print(f"Páginas subidas a {bucket}")
 
     def web_paths(self) -> list[Path]:

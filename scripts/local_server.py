@@ -21,9 +21,11 @@ class LocalRequestHandler(SimpleHTTPRequestHandler):
 
     environment: LocalEnvironment
     services = None
+    serving_page_file = False
 
     def do_GET(self):
-        self._route() or super().do_GET()
+        self.serving_page_file = False
+        self._route() or self._send_page_file()
 
     def do_POST(self):
         self._route() or self.send_error(404)
@@ -33,6 +35,16 @@ class LocalRequestHandler(SimpleHTTPRequestHandler):
 
     def log_message(self, format, *args):
         pass
+
+    # no-cache: the browser asks every time (a cheap 304 when nothing changed), so a change shows with a normal reload
+    def _send_page_file(self) -> None:
+        self.serving_page_file = True
+        super().do_GET()
+
+    def end_headers(self):
+        if self.serving_page_file:
+            self.send_header("Cache-Control", "no-cache")
+        super().end_headers()
 
     def _route(self) -> bool:
         path = urlsplit(self.path).path

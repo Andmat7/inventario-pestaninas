@@ -51,7 +51,7 @@ flowchart LR
   S02["S-02 subir a S3"] --> A17["A-17 confirmar foto"]
   A14 --> A17 --> A21["A-21 ver fotos"]
   A03 --> I03["I-03 entrar en pantalla"] --> I12["I-12 subir foto en pantalla"]
-  A17 --> I12 --> F02["F-02 Danubio sube las 36 fotos"] --> F03["F-03 otras tiendas las ven y editan"]
+  A17 --> I12 --> F02["F-02 Danubio completa los 18 productos"] --> F03["F-03 otras tiendas las ven y editan"]
 ```
 
 ### Estructura de carpetas
@@ -143,14 +143,15 @@ Funciones puras, sin red ni base de datos. Corre en segundos. `tests/backend/uni
 | U-13 | Token con la firma alterada → `InvalidToken` | U-11 | ✅ |
 | U-14 | `generate_daily_pins` da un PIN de 4 dígitos distinto para cada tienda, y nunca uno trivial (`0000`, `1111`, `1234`, `4321`) | U-07 | ✅ |
 | **Fotos** ||||
-| U-15 | `validate_photo_kind`: `box` y `store` válidos; `selfie` → `InvalidPhotoKind` | — | ✅ |
+| U-15 | `validate_photo_kind`: `wrapped`, `unwrapped`, `open` y `barcode` válidos; `selfie` → `InvalidPhotoKind` | — | ✅ |
 | U-16 | `validate_upload`: jpeg, png, webp y heic válidos; `application/pdf` → `NotAnImage`; 15 MB + 1 byte → `PhotoTooLarge` | — | ✅ |
-| U-17 | `build_photo_key("DF0002", "box", 2026-11-28 10:15:00Z, "image/jpeg")` → `"DF0002/box/20261128T101500Z-3f9a.jpg"` | U-15 | ✅ |
+| U-17 | `build_photo_key("DF0002", "wrapped", 2026-11-28 10:15:00Z, "image/jpeg")` → `"DF0002/wrapped/20261128T101500Z-3f9a.jpg"` | U-15 | ✅ |
 | U-18 | `parse_photo_key` hace lo inverso; un formato ajeno (`../x.jpg`) → `InvalidPhotoKey` | U-17 | ✅ |
 | U-19 | `pin_expires_at(now)` → la medianoche siguiente en hora Colombia (`2026-11-28 10:15` → `2026-11-29T05:00:00Z`) | U-09 | ✅ |
 | **Respuestas** ||||
 | U-20 | `error_response`: cada excepción produce **un** estado HTTP y **un** código (ver tabla de errores) | — | ✅ |
 | U-21 | Cada ejemplo JSON de este README cumple su schema en `backend/api/response_schemas.py` (así el README no se desactualiza) | — | ✅ |
+| U-22 | `PhotoSkip` solo acepta `not_needed` o `not_found` (otro → `InvalidSkipReason`) y un `kind` válido | U-15 | ✅ |
 
 ---
 
@@ -164,7 +165,7 @@ Prepara lo que usan los niveles siguientes. `tests/environment/`
 | E-02 | moto arranca en `localhost:5000` y responde a DynamoDB y S3 | E-01 | ✅ |
 | E-03 | Se crean las tablas y el bucket locales con el **mismo esquema** que `infra/template.yaml` | E-02 | ✅ |
 | E-04 | El seed carga 5 tiendas, 5 PINs, 1 conjunto, 18 productos y 15 códigos de barras | E-03 | ✅ |
-| E-05 | El servidor local responde en `localhost:8000`: `GET /api/health` → **J-01** | E-04 | ✅ |
+| E-05 | El servidor local responde en `localhost:8000`: `GET /api/health` → **J-01**, y sirve páginas y scripts con `Cache-Control: no-cache` | E-04 | ✅ |
 | E-06 | Al terminar la corrida se borran todos los datos locales (cada corrida empieza limpia) | E-04 | ✅ |
 
 ---
@@ -188,10 +189,11 @@ Consultas contra DynamoDB simulado. `tests/backend/database/`
 | D-09 | `get_product_set("pestaninas")` → «Pestañinas»; `"labiales"` → `ProductSetNotFound` | E-04 | ✅ |
 | D-10 | `list_products_of_set("pestaninas")` → 18, en orden de marca y nombre | D-07 | ✅ |
 | **Fotos** ||||
-| D-11 | `save_photo` guarda; `get_photos("DF0002")` → `[box]` | D-07 | ✅ |
+| D-11 | `save_photo` guarda; `get_photos("DF0002")` → `[wrapped]` | D-07 | ✅ |
 | D-12 | `save_photo` del mismo `kind` **reemplaza**: sigue habiendo 1 registro y la clave es la nueva | D-11 | ✅ |
 | D-13 | `delete_photo` borra; borrar una inexistente → `PhotoNotFound` | D-11 | ✅ |
-| D-14 | `list_photos_of_set("pestaninas")` trae las fotos de los 18 productos en **una** consulta | D-11 | ✅ |
+| D-14 | `list_slots_of_set("pestaninas")` trae las fotos de los 18 productos en **una** consulta | D-11 | ✅ |
+| D-15 | `save_skip` y `save_photo` comparten la casilla: marcar «No encontré» quita la foto, subir foto quita la marca y `delete_photo` borra cualquiera | D-12, D-13 | ✅ |
 
 ---
 
@@ -235,7 +237,7 @@ Las rutas con 🔒 llevan el encabezado `Authorization: Bearer <token>`.
 | A-12 | 🔒 `GET /api/product-sets/pestaninas` | 200 **J-13**, 18 productos | A-09, D-10, D-14 | ✅ |
 | A-13 | 🔒 `GET /api/products/lookup?code=00200117467` · `?code=DF0001` · `?code=99999` | 200 **J-14** con `[DF0008]` · `[DF0001]` · `[]` | A-09, D-08, U-05 | ✅ |
 | **Fotos** |||||
-| A-14 | 🔒 Danubio: `POST /api/photos/upload-form` para `DF0002`, `box` | 200 **J-15** | A-09, D-07, S-01 | ✅ |
+| A-14 | 🔒 Danubio: `POST /api/photos/upload-form` para `DF0002`, `wrapped` | 200 **J-15** | A-09, D-07, S-01 | ✅ |
 | A-15 | 🔒 Soacha Parque pide lo mismo (todas las tiendas pueden subir) | 200 **J-15** | A-14 | ✅ |
 | A-16 | 🔒 `kind: selfie` / `application/pdf` / 16 MB / `DF9999` | 400 **J-17** / 400 **J-18** / 400 **J-19** / 404 **J-20** | A-14, U-15, U-16 | ✅ |
 | A-17 | 🔒 Subir con el formulario y luego `POST /api/photos` | 201 **J-21** | A-14, S-02, D-11 | ✅ |
@@ -243,13 +245,14 @@ Las rutas con 🔒 llevan el encabezado `Authorization: Bearer <token>`.
 | A-19 | 🔒 Confirmar una clave manipulada (`../x.jpg`) | 400 **J-23** | A-17, U-18 | ✅ |
 | A-20 | 🔒 Confirmar un archivo de 16 MB subido saltándose el formulario | 400 **J-19** | A-17, S-03 | ✅ |
 | A-21 | 🔒 `GET /api/products/DF0002/photos` | 200 **J-24** | A-17 | ✅ |
-| A-22 | 🔒 Soacha Parque sube y confirma otra foto `box` para `DF0002` (la de Danubio) | **J-24** muestra solo la nueva | A-21, D-12 | ✅ |
-| A-23 | 🔒 `DELETE /api/products/DF0002/photos/box`, dos veces | 204 la 1.ª, 404 **J-25** la 2.ª | A-21, D-13 | ✅ |
+| A-22 | 🔒 Soacha Parque sube y confirma otra foto `wrapped` para `DF0002` (la de Danubio) | **J-24** muestra solo la nueva | A-21, D-12 | ✅ |
+| A-23 | 🔒 `DELETE /api/products/DF0002/photos/wrapped`, dos veces | 204 la 1.ª, 404 **J-25** la 2.ª | A-21, D-13 | ✅ |
 | A-24 | Todas las respuestas traen `Content-Type: application/json; charset=utf-8` (menos el 204) | — | A-01…A-23 | ✅ |
 | A-25 | 🔒 `POST /api/counts` con el conteo de Danubio del día | 201 **J-30** | A-09 | ✅ |
 | A-26 | 🔒 Enviar otra versión del mismo conteo: no se duplica y `GET` muestra la segunda | 201 **J-30**, después 200 **J-31** con la segunda versión | A-25 | ✅ |
 | A-27 | 🔒 Soacha Parque lee el conteo de Danubio | 403 **J-16** | A-25 | ✅ |
 | A-28 | 🔒 Producto desconocido o unidades negativas: `POST /api/counts` → 400 **J-27**; `GET` de un día que nunca se envió → 404 **J-26** | 400 **J-27** / 404 **J-26** | A-25 | ✅ |
+| A-29 | 🔒 `POST /api/products/DF0002/photos/barcode/skip` con `not_needed`; con `lazy`; con `kind: selfie`; luego subir la foto `barcode` | 200 **J-28** / 400 **J-29** / 400 **J-17**; **J-13** muestra la marca y después solo la foto | A-23 | ✅ |
 
 ---
 
@@ -272,7 +275,7 @@ Playwright con viewport de celular (Pixel 7) contra `localhost:8000`. `tests/bro
 | **Fotos** ||||
 | I-10 | Danubio ve los 18 productos, «0/18 completos» y filtros por marca (Cyzone → 3) | I-03, A-12 | ✅ |
 | I-11 | Soacha Parque ve las mismas fotos con los botones de subir, cambiar y quitar | I-03, A-12 | ✅ |
-| I-12 | Elegir «Empacada» → elegir imagen → vista previa → «Foto guardada»; el contador avanza al tener las 2 fotos | I-10, A-17 | ✅ |
+| I-12 | Elegir «Con envoltorio» → elegir imagen → vista previa → «Foto guardada»; el contador avanza al tener las 4 casillas | I-10, A-17 | ✅ |
 | I-13 | Elegir un PDF muestra «El archivo no es una imagen» | I-12, A-16 | ✅ |
 | I-14 | Si se corta la red al subir: mensaje + «Reintentar», y la foto elegida no se pierde | I-12 | ✅ |
 | I-15 | Reemplazar una foto pide confirmación en una hoja propia de la app (no un `confirm()` del navegador) | I-12, A-22 | ✅ |
@@ -280,6 +283,8 @@ Playwright con viewport de celular (Pixel 7) contra `localhost:8000`. `tests/bro
 | I-17 | El filtro «Faltan fotos» muestra solo los productos incompletos | I-12 | ✅ |
 | I-18 | Escribir o escanear `00200117467` resalta la fila de `DF0008`; con código repetido pregunta cuál producto es | I-10, A-13 | ✅ |
 | I-19 | El modo noche se lee bien en la entrada y en las fotos (contraste WCAG AA ≥ 4.5:1) | I-03, I-10 | ✅ |
+| I-20 | El «+» de una casilla vacía abre sus opciones → «No es necesario» la cierra sin foto y cuenta para completar; la ✕ la vuelve a abrir | I-12, A-29 | ✅ |
+| I-21 | Arrastrar una imagen desde otra ventana o pegarla (Ctrl+V) sobre una casilla o en la zona de la hoja de opciones la sube; un texto pegado en el buscador sigue siendo texto | I-12 | ✅ |
 
 ---
 
@@ -289,7 +294,7 @@ Varias tiendas al mismo tiempo, cada una en su propio navegador aislado. `tests/
 
 ```mermaid
 flowchart LR
-  F01["F-01 las 5 entran a la vez"] --> F02["F-02 Danubio sube 36 fotos"] --> F03["F-03 las otras 3 vigentes las ven<br/>y Soacha Parque cambia una"] --> F04["F-04 Danubio y Terreros cambian<br/>la misma foto: queda la última"]
+  F01["F-01 las 5 entran a la vez"] --> F02["F-02 Danubio completa los 18"] --> F03["F-03 las otras 3 vigentes las ven<br/>y Soacha Parque cambia una"] --> F04["F-04 Danubio y Terreros cambian<br/>la misma foto: queda la última"]
   F01 --> F05["F-05 Soacha Centro bloqueada,<br/>las demás siguen entrando"]
   F01 --> F06["F-06 PINs del día con el script<br/>→ San Mateo entra, el de ayer no"]
 ```
@@ -297,9 +302,9 @@ flowchart LR
 | ID | Qué revisa | Depende de | Estado |
 |---|---|---|---|
 | F-01 | Las 4 tiendas con PIN vigente entran a la vez y cada una ve **su** nombre (las sesiones no se cruzan); San Mateo ve «PIN vencido» | Nivel 6 | ✅ |
-| F-02 | Danubio sube `box` y `store` de los 18 productos → «18/18 completos» | F-01, I-12 | ✅ |
-| F-03 | Soacha Parque, Soacha Centro y Terreros ven las mismas 36 fotos; Soacha Parque cambia la de `DF0005` y Danubio la ve al recargar | F-02, I-11 | ✅ |
-| F-04 | Danubio y Terreros cambian la foto `box` de `DF0002` casi al mismo tiempo: queda la última y las dos tiendas ven la misma | F-03 | ✅ |
+| F-02 | Danubio sube `wrapped`, `unwrapped` y `open` de los 18 productos y marca `barcode` como «No es necesario» → «18/18 completos» | F-01, I-12 | ✅ |
+| F-03 | Soacha Parque, Soacha Centro y Terreros ven las mismas 54 fotos; Soacha Parque cambia la de `DF0005` y Danubio la ve al recargar | F-02, I-11 | ✅ |
+| F-04 | Danubio y Terreros cambian la foto `wrapped` de `DF0002` casi al mismo tiempo: queda la última y las dos tiendas ven la misma | F-03 | ✅ |
 | F-05 | 5 PINs incorrectos en Soacha Centro la bloquean; las otras siguen entrando sin problema | F-01 | ✅ |
 | F-06 | `scripts/daily_pins.py` crea los 5 PINs del día y arma el texto para enviarlos → San Mateo entra con el nuevo; el PIN de ayer ya no sirve | F-01, D-06, U-14 | ✅ |
 
@@ -432,7 +437,8 @@ Petición · `POST /api/sessions`
       "legacy_code": "P303",
       "name": "Primer Pestañas Esika",
       "brand": "Esika",
-      "photos": []
+      "photos": [],
+      "skips": []
     },
     {
       "id": "DF0002",
@@ -441,7 +447,10 @@ Petición · `POST /api/sessions`
       "name": "Mascara De Pestañas Magnetic Lash",
       "brand": "Cyzone",
       "photos": [
-        { "kind": "box", "url": "/photos/DF0002/box/20261128T101500Z-3f9a.jpg", "uploaded_at": "2026-11-28T10:15:00Z", "uploaded_by": "danubio" }
+        { "kind": "wrapped", "url": "/photos/DF0002/wrapped/20261128T101500Z-3f9a.jpg", "uploaded_at": "2026-11-28T10:15:00Z", "uploaded_by": "danubio" }
+      ],
+      "skips": [
+        { "kind": "barcode", "reason": "not_needed", "marked_at": "2026-11-28T10:16:00Z", "marked_by": "danubio" }
       ]
     }
   ]
@@ -464,17 +473,17 @@ Si no encuentra nada: `"products": []` (no es un error). `matched_by` puede ser 
 
 Petición · 🔒 `POST /api/photos/upload-form`
 ```json
-{ "product_id": "DF0002", "kind": "box", "content_type": "image/jpeg", "size_bytes": 2340000 }
+{ "product_id": "DF0002", "kind": "wrapped", "content_type": "image/jpeg", "size_bytes": 2340000 }
 ```
 
 **J-15** → 200
 ```json
 {
-  "photo_key": "DF0002/box/20261128T101500Z-3f9a.jpg",
+  "photo_key": "DF0002/wrapped/20261128T101500Z-3f9a.jpg",
   "upload": {
     "url": "http://localhost:5000/difer-local-photos",
     "fields": {
-      "key": "DF0002/box/20261128T101500Z-3f9a.jpg",
+      "key": "DF0002/wrapped/20261128T101500Z-3f9a.jpg",
       "Content-Type": "image/jpeg",
       "policy": "eyJjb25kaXRpb25zIjpbXX0=",
       "x-amz-signature": "3f1a…"
@@ -492,7 +501,7 @@ Petición · 🔒 `POST /api/photos/upload-form`
 
 **J-17** → 400
 ```json
-{ "error": "invalid_photo_kind", "message": "La foto debe ser «Empacada» o «En tienda»" }
+{ "error": "invalid_photo_kind", "message": "La foto debe ser «Con envoltorio», «Sin envoltorio», «Destapada» o «Código de barras»" }
 ```
 
 **J-18** → 400
@@ -512,15 +521,15 @@ Petición · 🔒 `POST /api/photos/upload-form`
 
 Petición · 🔒 `POST /api/photos`
 ```json
-{ "photo_key": "DF0002/box/20261128T101500Z-3f9a.jpg" }
+{ "photo_key": "DF0002/wrapped/20261128T101500Z-3f9a.jpg" }
 ```
 
 **J-21** → 201
 ```json
 {
   "product_id": "DF0002",
-  "kind": "box",
-  "url": "/photos/DF0002/box/20261128T101500Z-3f9a.jpg",
+  "kind": "wrapped",
+  "url": "/photos/DF0002/wrapped/20261128T101500Z-3f9a.jpg",
   "uploaded_at": "2026-11-28T10:15:00Z",
   "uploaded_by": "danubio"
 }
@@ -541,16 +550,32 @@ Petición · 🔒 `POST /api/photos`
 {
   "product_id": "DF0002",
   "photos": [
-    { "kind": "box", "url": "/photos/DF0002/box/20261128T101500Z-3f9a.jpg", "uploaded_at": "2026-11-28T10:15:00Z", "uploaded_by": "danubio" }
+    { "kind": "wrapped", "url": "/photos/DF0002/wrapped/20261128T101500Z-3f9a.jpg", "uploaded_at": "2026-11-28T10:15:00Z", "uploaded_by": "danubio" }
   ]
 }
 ```
 
-🔒 `DELETE /api/products/DF0002/photos/box` → 204 (sin cuerpo)
+🔒 `DELETE /api/products/DF0002/photos/wrapped` → 204 (sin cuerpo; también quita una marca «No es necesario» / «No encontré»)
 
 **J-25** → 404
 ```json
-{ "error": "photo_not_found", "message": "Ese producto no tiene foto «Empacada»" }
+{ "error": "photo_not_found", "message": "Ese producto no tiene foto «Con envoltorio»" }
+```
+
+Petición · 🔒 `POST /api/products/DF0002/photos/barcode/skip` (la casilla queda cerrada sin foto; subir una foto o el `DELETE` de abajo la abren de nuevo)
+```json
+{ "reason": "not_needed" }
+```
+`reason`: `not_needed` («No es necesario») o `not_found` («No encontré»).
+
+**J-28** → 200
+```json
+{ "product_id": "DF0002", "kind": "barcode", "reason": "not_needed", "marked_at": "2026-11-28T10:16:00Z", "marked_by": "danubio" }
+```
+
+**J-29** → 400
+```json
+{ "error": "invalid_skip_reason", "message": "Elige «No es necesario» o «No encontré»" }
 ```
 
 ### Conteo
@@ -625,6 +650,7 @@ Una excepción equivale a un código y a un estado HTTP (lo revisa U-20).
 | `SessionExpired` | `session_expired` | 401 | J-12 |
 | `NotYourStore` | `not_your_store` | 403 | J-16 |
 | `InvalidPhotoKind` | `invalid_photo_kind` | 400 | J-17 |
+| `InvalidSkipReason` | `invalid_skip_reason` | 400 | J-29 |
 | `NotAnImage` | `not_an_image` | 400 | J-18 |
 | `PhotoTooLarge` | `photo_too_large` | 400 | J-19 |
 | `ProductNotFound` | `product_not_found` | 404 | J-20 |
@@ -644,12 +670,12 @@ Una excepción equivale a un código y a un estado HTTP (lo revisa U-20).
 
 | Nivel | Tests | Fase |
 |---|---|---|
-| 1 · Unitarios | 21 | Login + fotos |
+| 1 · Unitarios | 22 | Login + fotos |
 | 2 · Entorno | 6 | Login + fotos |
-| 3 · Base de datos | 14 | Login + fotos |
+| 3 · Base de datos | 15 | Login + fotos |
 | 4 · S3 | 5 | Fotos |
-| 5 · API / JSON | 28 | Login + fotos |
-| 6 · Pantallas | 19 | Login + fotos |
+| 5 · API / JSON | 29 | Login + fotos |
+| 6 · Pantallas | 21 | Login + fotos |
 | 7 · Flujos | 6 | Login + fotos |
 | 8 · Conteo | 8 | Conteo |
-| **Total** | **107** | |
+| **Total** | **112** | |

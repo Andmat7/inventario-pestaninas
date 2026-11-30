@@ -99,7 +99,8 @@ Para no adivinar un PIN de 4 dígitos (10 000 combinaciones): **5 intentos falli
 | `store_pin` | `store_id`, `pin_hash`, `expires_at`, `failed_attempts`, `locked_until` | `store_pins` (`store_id`) |
 | `product_set` | `id` (`pestaninas`), `name` | `product_sets` (`id`) |
 | `product` | `id` (`DF0001`), `set_id` (→ `product_set.id`), `barcodes` (lista, puede estar vacía), `legacy_code`, `name`, `brand` | `products` (`id`), índice por `set_id` |
-| `photo` | `product_id` (→ `product.id`), `kind` (`box` \| `store`), `key`, `uploaded_at`, `uploaded_by` (→ `store.id`) | `photos` (`product_id` + `kind`) |
+| `photo` | `product_id` (→ `product.id`), `kind` (`wrapped` \| `unwrapped` \| `open` \| `barcode`), `key`, `uploaded_at`, `uploaded_by` (→ `store.id`) | `photos` (`product_id` + `kind`) |
+| `photo_skip` | `product_id`, `kind`, `reason` (`not_needed` \| `not_found`), `marked_at`, `marked_by` (→ `store.id`) | `photos`: misma casilla que la foto, una reemplaza a la otra |
 | `count` *(fase conteo)* | `store_id`, `set_id`, `date`, `product_id`, `labeled`, `unlabeled`, `sent_at` | `counts` (`store_id#set_id#date` + `product_id`) |
 
 La tabla `barcodes` (`barcode` + `product_id`) es solo un índice para buscar al escanear y no guarda datos nuevos.
@@ -107,7 +108,7 @@ La tabla `barcodes` (`barcode` + `product_id`) es solo un índice para buscar al
 - **Id interno**: `DF` + 4 dígitos. Ningún código de barras ni código viejo empieza por `DF`, así que no se confunden. Los productos sin código de barras (`P303`, `P460`, `P477`) imprimen su etiqueta con el id interno (Code 128).
 - **Código de barras**: se guarda como texto y sin ceros a la izquierda (`00200117467` se guarda como `200117467`). Si dos productos comparten código, al escanear la app pregunta cuál es.
 - **`legacy_code`** (`P1532`): sirve solo para buscar a mano o cruzar reportes viejos. Nunca se usa como llave.
-- **Clave de la foto**: `DF0002/box/20261128T101500Z-3f9a.jpg`. La hora y el sufijo hacen que cada cambio sea un archivo nuevo: CloudFront nunca muestra la foto vieja en caché y dos tiendas que cambian la misma foto en el mismo segundo no se pisan.
+- **Clave de la foto**: `DF0002/wrapped/20261128T101500Z-3f9a.jpg`. La hora y el sufijo hacen que cada cambio sea un archivo nuevo: CloudFront nunca muestra la foto vieja en caché y dos tiendas que cambian la misma foto en el mismo segundo no se pisan.
 
 ---
 

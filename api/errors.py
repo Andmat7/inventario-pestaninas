@@ -51,7 +51,11 @@ class NotYourStore(ApiError):
 
 
 class InvalidPhotoKind(ApiError):
-    status, code, message = 400, "invalid_photo_kind", "La foto debe ser «Empacada» o «En tienda»"
+    status, code, message = 400, "invalid_photo_kind", "La foto debe ser «Con envoltorio», «Sin envoltorio», «Destapada» o «Código de barras»"
+
+
+class InvalidSkipReason(ApiError):
+    status, code, message = 400, "invalid_skip_reason", "Elige «No es necesario» o «No encontré»"
 
 
 class NotAnImage(ApiError):

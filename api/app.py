@@ -17,6 +17,7 @@ ROUTES = [
     ("POST", "/api/photos/upload-form", photos.create_upload_form),
     ("POST", "/api/photos", photos.confirm_photo),
     ("GET", "/api/products/{product_id}/photos", photos.list_product_photos),
+    ("POST", "/api/products/{product_id}/photos/{kind}/skip", photos.skip_photo),
     ("DELETE", "/api/products/{product_id}/photos/{kind}", photos.delete_photo),
     ("POST", "/api/counts", counts.save_count),
     ("GET", "/api/counts/{store_id}/{set_id}/{date}", counts.show_count),

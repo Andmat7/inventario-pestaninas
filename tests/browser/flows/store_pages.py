@@ -43,11 +43,20 @@ def type_pin(page, store_id: str, pin: str) -> None:
 
 
 def upload_slot(page, product_id: str, kind: str, name: str = "photo.png") -> None:
-    """Taps an empty slot, picks the file and waits until the photo is saved"""
+    """Taps an empty slot, then «Tomar o elegir foto», picks the file and waits until the photo is saved"""
     with page.expect_file_chooser() as chooser:
         page.click(f"[data-pick][data-product='{product_id}'][data-kind='{kind}']")
+        page.click("#sheet [data-take-photo]")
     chooser.value.set_files(photo_file(name))
     page.wait_for_selector(f"[data-replace][data-product='{product_id}'][data-kind='{kind}']")
+
+
+def skip_slot(page, product_id: str, kind: str, reason: str) -> None:
+    """Taps an empty slot, picks the reason in its options sheet and waits until the slot shows it"""
+    target = f"[data-product='{product_id}'][data-kind='{kind}']"
+    page.click(f"[data-pick]{target}")
+    page.click(f"[data-skip-reason='{reason}']{target}")
+    page.wait_for_selector(f".photo-slot.skipped{target}")
 
 
 def _test_pin(store_id: str) -> str:

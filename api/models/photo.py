@@ -1,14 +1,15 @@
-"""Product photo: "box" (how it looks packed) or "store" (how it looks on the shelf); the original file is kept as is"""
+"""Product photo: four per product (wrapped, unwrapped, open to show the brush, barcode); the original file is kept as is"""
 import re
 from dataclasses import dataclass
 from datetime import datetime
 
 from errors import InvalidPhotoKey, InvalidPhotoKind, NotAnImage, PhotoTooLarge
 
-PHOTO_KINDS = ("box", "store")
+PHOTO_KIND_LABELS = {"wrapped": "Con envoltorio", "unwrapped": "Sin envoltorio", "open": "Destapada", "barcode": "Código de barras"}
+PHOTO_KINDS = tuple(PHOTO_KIND_LABELS)
 IMAGE_EXTENSIONS = {"image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/heic": "heic"}
 MAX_PHOTO_BYTES = 15 * 1024 * 1024
-PHOTO_KEY_PATTERN = re.compile(r"(DF\d{4})/(box|store)/\d{8}T\d{6}Z-[0-9a-f]{4}\.(jpg|png|webp|heic)")
+PHOTO_KEY_PATTERN = re.compile(r"(DF\d{4})/(wrapped|unwrapped|open|barcode)/\d{8}T\d{6}Z-[0-9a-f]{4}\.(jpg|png|webp|heic)")
 
 
 def validate_photo_kind(kind: str) -> str:

@@ -1,5 +1,10 @@
-/* Photo calls: the set with its photos, the two-step upload (signed form → S3 → confirm), removal and code lookup */
+/* Photo calls: the set with its photos, the two-step upload (signed form → S3 → confirm), skipping a slot, removal and code lookup */
 const load_product_set = () => api_request("GET", `/api/product-sets/${SET_ID}`);
+
+async function skip_slot_on_server(product_id, kind, reason) {
+  const skip = await api_request("POST", `/api/products/${encodeURIComponent(product_id)}/photos/${kind}/skip`, { reason });
+  return { kind: skip.kind, reason: skip.reason, marked_at: skip.marked_at, marked_by: skip.marked_by };
+}
 
 const delete_saved_photo = (product_id, kind) => api_request("DELETE", `/api/products/${encodeURIComponent(product_id)}/photos/${kind}`);
 

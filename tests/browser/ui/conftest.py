@@ -69,10 +69,13 @@ def type_pin(page):
 
 @pytest.fixture
 def pick_file(page):
-    """Taps a photo slot and answers the file chooser it opens with the given file"""
-    def pick_file_for_slot(slot_selector: str, file: dict) -> None:
+    """Taps a button that leads to the file chooser and answers it with the given file;
+    an empty slot ([data-pick]) first opens its options sheet, so «Tomar o elegir foto» is tapped there"""
+    def pick_file_for_slot(selector: str, file: dict) -> None:
         with page.expect_file_chooser() as chooser_info:
-            page.click(slot_selector)
+            page.click(selector)
+            if "[data-pick]" in selector:
+                page.click("#sheet [data-take-photo]")
         chooser_info.value.set_files(file)
     return pick_file_for_slot
 

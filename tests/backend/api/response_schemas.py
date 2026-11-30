@@ -3,7 +3,7 @@ ISO_TIME = {"type": "string", "pattern": r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z
 TEXT = {"type": "string", "minLength": 1}
 INTEGER = {"type": "integer", "minimum": 0}
 PRODUCT_ID = {"type": "string", "pattern": r"^DF\d{4}$"}
-PHOTO_KEY = {"type": "string", "pattern": r"^DF\d{4}/(box|store)/\d{8}T\d{6}Z-[0-9a-f]{4}\.(jpg|png|webp|heic)$"}
+PHOTO_KEY = {"type": "string", "pattern": r"^DF\d{4}/(wrapped|unwrapped|open|barcode)/\d{8}T\d{6}Z-[0-9a-f]{4}\.(jpg|png|webp|heic)$"}
 
 
 def strict(properties: dict) -> dict:
@@ -20,10 +20,12 @@ def array_of(schema: dict) -> dict:
 
 
 STORE = strict({"id": TEXT, "name": TEXT})
-PHOTO = strict({"kind": {"enum": ["box", "store"]}, "url": {"type": "string", "pattern": r"^/photos/"}, "uploaded_at": ISO_TIME, "uploaded_by": TEXT})
+PHOTO_KIND = {"enum": ["wrapped", "unwrapped", "open", "barcode"]}
+PHOTO = strict({"kind": PHOTO_KIND, "url": {"type": "string", "pattern": r"^/photos/"}, "uploaded_at": ISO_TIME, "uploaded_by": TEXT})
+SKIP = strict({"kind": PHOTO_KIND, "reason": {"enum": ["not_needed", "not_found"]}, "marked_at": ISO_TIME, "marked_by": TEXT})
 SESSION = {"expires_at": ISO_TIME, "store": STORE, "photo_set_ids": array_of(TEXT)}
 PRODUCT = strict({"id": PRODUCT_ID, "barcodes": array_of({"type": "string", "pattern": r"^[1-9][0-9]*$"}), "legacy_code": {"type": "string"},
-                  "name": TEXT, "brand": TEXT, "photos": array_of(PHOTO)})
+                  "name": TEXT, "brand": TEXT, "photos": array_of(PHOTO), "skips": array_of(SKIP)})
 COUNT_ITEM = strict({"product_id": PRODUCT_ID, "labeled": INTEGER, "unlabeled": INTEGER, "expected": INTEGER, "difference": {"type": "integer"}})
 COUNT_HEADER = {"store_id": TEXT, "set_id": TEXT, "date": {"type": "string", "pattern": r"^\d{4}-\d{2}-\d{2}$"}}
 
@@ -57,6 +59,8 @@ SCHEMAS = {
     "J-24": strict({"product_id": PRODUCT_ID, "photos": array_of(PHOTO)}),
     "J-25": error("photo_not_found"),
     "J-26": error("count_not_found"),
+    "J-28": strict({"product_id": PRODUCT_ID, **SKIP["properties"]}),
+    "J-29": error("invalid_skip_reason"),
     "J-27": error("invalid_count"),
     "J-30": strict({**COUNT_HEADER, "counted_products": INTEGER, "total_products": INTEGER, "total_units": INTEGER,
                     "labels_to_print": INTEGER, "saved_at": ISO_TIME}),

@@ -56,24 +56,39 @@ function upload_row(product) {
   </div>`;
 }
 
+// Every slot carries data-slot so a dragged or pasted photo knows where it goes
 function photo_slot(product, { kind, label }) {
   const target = `data-product="${escape_html(product.id)}" data-kind="${kind}"`;
-  const upload = slot_upload(product.id, kind), saved = saved_photo(product, kind);
-  if (upload) return upload_slot(upload, target, label);
-  if (!saved) return `<button class="photo-slot empty" data-pick ${target}>${ICONS.plus}<small>${label}</small></button>`;
-  return `<span class="photo-slot filled">
-    <button data-replace ${target} aria-label="Cambiar foto ${label}"><img src="${escape_html(saved.url)}" alt="${label}"></button>
-    <button class="remove-photo" data-remove ${target} aria-label="Quitar foto ${label}">${ICONS.close}</button>
-    <small>${label}</small>
-  </span>`;
+  const upload = slot_upload(product.id, kind), saved = saved_photo(product, kind), skip = saved_skip(product, kind);
+  const [state, content, caption = label] = upload ? upload_slot(upload, target, label)
+    : saved ? filled_slot(saved, target, label)
+    : skip ? skipped_slot(skip, target, label)
+    : empty_slot(target, label);
+  return `<span class="photo-slot ${state}" data-slot ${target}>${content}<small>${caption}</small></span>`;
+}
+
+function empty_slot(target, label) {
+  return ["empty", `<button class="slot-main" data-pick ${target} aria-label="Foto ${label}: tomar, pegar o marcar sin foto" title="Toca para ver las opciones, o arrastra / pega (Ctrl+V) una foto aquí">${ICONS.plus}</button>`];
+}
+
+function filled_slot(saved, target, label) {
+  return ["filled", `<button class="slot-main" data-replace ${target} aria-label="Cambiar foto ${label}"><img src="${escape_html(saved.url)}" alt="${label}"></button>
+    <button class="remove-photo" data-remove ${target} aria-label="Quitar foto ${label}">${ICONS.close}</button>`];
+}
+
+// Tapping a skipped slot opens the same options: the store may find the product later
+function skipped_slot(skip, target, label) {
+  const icon = skip.reason === "not_needed" ? ICONS.check : ICONS.search;
+  return ["skipped", `<button class="slot-main" data-pick ${target} aria-label="Foto ${label}: tomar, pegar o cambiar la marca">${icon}<em>${SKIP_REASONS[skip.reason]}</em></button>
+    <button class="remove-photo" data-remove ${target} aria-label="Quitar «${SKIP_REASONS[skip.reason]}»">${ICONS.close}</button>`];
 }
 
 function upload_slot(upload, target, label) {
   const preview = `<img src="${upload.preview_url}" alt="${label}">`;
   if (upload.status === "failed") {
-    return `<span class="photo-slot failed"><button data-retry ${target} aria-label="Reintentar ${label}">${preview}<i>${ICONS.reset}</i></button><small>Reintentar</small></span>`;
+    return ["failed", `<button class="slot-main" data-retry ${target} aria-label="Reintentar ${label}">${preview}<i>${ICONS.reset}</i></button>`, "Reintentar"];
   }
-  return `<span class="photo-slot uploading" style="--progress:${upload.progress}%">${preview}<i class="slot-progress"></i><small>Subiendo ${upload.progress}%</small></span>`;
+  return ["uploading", `<span class="slot-main" style="--progress:${upload.progress}%">${preview}<i class="slot-progress"></i></span>`, `Subiendo ${upload.progress}%`];
 }
 
 function flash_product_row(product_id) {
