@@ -1,7 +1,7 @@
 # Cascada de tests
 
 Lista de **todos** los tests para supervisarlos: qué revisa cada uno, de qué depende y qué JSON espera.
-La arquitectura está en [`docs/arquitectura_aws.md`](../docs/arquitectura_aws.md).
+La arquitectura está en [`docs/arquitectura_aws.md`](../docs/arquitectura_aws.md). Para recorrer las dependencias, abre [`docs/mapa_tests.html`](../docs/mapa_tests.html) en el navegador.
 
 - **Todo corre local**: sin AWS, sin Docker, sin internet. DynamoDB y S3 se simulan con [moto](https://github.com/getmoto/moto).
 - **Orden**: login → fotos → conteo. La revisión del conteo por el administrador **no** está incluida todavía.

@@ -1,0 +1,652 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cascada de tests DIFER</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: the cascade reads top to bottom, one band per level; a sticky detail panel sits on the right (bottom sheet on phones). */
+:root {
+  --bg: #f5f3f7;
+  --surface: #ffffff;
+  --ink: #1e1825;
+  --muted: #675e72;
+  --line: #ddd6e4;
+  --accent: #8a2c6f;
+  --accent-soft: #f3e3ee;
+  --down: #1b6b82;
+  --down-soft: #dcEEF3;
+  --pass: #1f7a4d;
+  --pass-soft: #def2e7;
+  --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #131017; --surface: #1c1821; --ink: #eee8f2; --muted: #a59bb0; --line: #312a38;
+    --accent: #e48bca; --accent-soft: #3a2033; --down: #67c3da; --down-soft: #16323a;
+    --pass: #63c893; --pass-soft: #173426; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #131017; --surface: #1c1821; --ink: #eee8f2; --muted: #a59bb0; --line: #312a38;
+  --accent: #e48bca; --accent-soft: #3a2033; --down: #67c3da; --down-soft: #16323a;
+  --pass: #63c893; --pass-soft: #173426; color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  background: var(--bg); color: var(--ink); font: 15px/1.5 var(--font-body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 48px;
+}
+code, .mono { font-family: var(--font-mono); font-size: .86em; }
+code { background: var(--accent-soft); padding: 0 .3em; border-radius: 4px; overflow-wrap: anywhere; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.page { max-width: 1380px; margin: 0 auto; display: grid; gap: 24px; }
+
+header { display: grid; gap: 14px; }
+.eyebrow { font: 700 12px/1 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+h1 { font: 700 clamp(28px, 4vw, 42px)/1.05 var(--font-display); margin: 0; text-wrap: balance; letter-spacing: -.01em; }
+.lede { margin: 0; max-width: 68ch; color: var(--muted); }
+.stats { display: flex; flex-wrap: wrap; gap: 8px 22px; font-variant-numeric: tabular-nums; }
+.stats div { display: grid; }
+.stats strong { font: 700 24px/1.1 var(--font-display); }
+.stats span { font-size: 12px; color: var(--muted); }
+.stats .ok strong { color: var(--pass); }
+
+.strip { display: flex; height: 30px; border-radius: 6px; overflow: hidden; border: 1px solid var(--line); }
+.strip button {
+  border: 0; background: var(--surface); border-right: 1px solid var(--line);
+  font: 700 11px/1 var(--font-mono); color: var(--muted); min-width: 0; overflow: hidden; white-space: nowrap;
+}
+.strip button:last-child { border-right: 0; }
+.strip button:hover { background: var(--accent-soft); color: var(--ink); }
+
+.toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.toolbar input {
+  flex: 1 1 220px; max-width: 360px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--surface); color: var(--ink); font: inherit;
+}
+.toggle {
+  padding: 8px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); font-size: 14px;
+}
+.toggle[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: var(--muted); margin-left: auto; }
+.legend i { display: inline-block; width: 18px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
+
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 24px; align-items: start; }
+
+.map { position: relative; display: grid; gap: 30px; }
+.links { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; overflow: visible; }
+.links path { fill: none; stroke-width: 1.6; }
+.links .up { stroke: var(--accent); }
+.links .down { stroke: var(--down); stroke-dasharray: 5 4; }
+
+.level { position: relative; z-index: 1; display: grid; gap: 10px; scroll-margin-top: 16px; }
+.level-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.level-head h2 { font: 700 19px/1.2 var(--font-display); margin: 0; }
+.level-head h2 .num { color: var(--accent); margin-right: 6px; }
+.level-head .meta { font-size: 13px; color: var(--muted); }
+.level.is-dependency .level-head h2 { text-decoration: underline 2px var(--accent); text-underline-offset: 4px; }
+.groups { display: flex; flex-wrap: wrap; gap: 12px 22px; }
+.group { display: grid; gap: 6px; align-content: start; }
+.group-name { font: 700 11px/1 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.chip {
+  width: 8.6rem; text-align: left; padding: 6px 8px 7px; border-radius: 7px;
+  background: var(--surface); border: 1px solid var(--line); display: grid; gap: 2px;
+  transition: opacity .15s, border-color .15s, background .15s;
+}
+.chip:hover { border-color: var(--accent); }
+.chip .id { font: 700 12px/1.2 var(--font-mono); display: flex; justify-content: space-between; align-items: center; }
+.chip .id::after { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--pass); }
+.chip .short { font-size: 12.5px; line-height: 1.25; color: var(--muted); }
+.chip.selected { background: var(--accent); border-color: var(--accent); }
+.chip.selected .id, .chip.selected .short { color: var(--surface); }
+.chip.selected .id::after { background: var(--surface); }
+.chip.ancestor { border-color: var(--accent); background: var(--accent-soft); }
+.chip.descendant { border-color: var(--down); background: var(--down-soft); }
+.chip.critical { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.chip.dim { opacity: .28; }
+
+.panel {
+  position: sticky; top: max(16px, env(safe-area-inset-top, 0px)); max-height: calc(100vh - 32px); overflow: auto;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px; display: grid; gap: 14px;
+}
+.panel-top { display: flex; align-items: center; gap: 10px; }
+.panel-top .big-id { font: 700 26px/1 var(--font-mono); }
+.pill { font: 700 11px/1 var(--font-mono); padding: 5px 8px; border-radius: 99px; background: var(--pass-soft); color: var(--pass); text-transform: uppercase; letter-spacing: .05em; }
+.close { margin-left: auto; border: 1px solid var(--line); background: transparent; border-radius: 8px; width: 32px; height: 32px; display: none; }
+.panel h3 { margin: 0; font: 700 12px/1 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.panel section { display: grid; gap: 6px; }
+.panel .where { font-size: 13px; color: var(--muted); }
+.panel .what { margin: 0; font-size: 15.5px; }
+.refs { display: flex; flex-wrap: wrap; gap: 6px; }
+.ref { font: 700 12px/1 var(--font-mono); padding: 6px 8px; border-radius: 6px; border: 1px solid var(--accent); background: var(--accent-soft); }
+.ref.down { border-color: var(--down); background: var(--down-soft); }
+.ref.level-ref { cursor: default; }
+.none { font-size: 13px; color: var(--muted); }
+.impact { font-size: 13.5px; padding: 10px 12px; border-radius: 8px; background: var(--down-soft); }
+.cmd { display: flex; gap: 6px; align-items: stretch; }
+.cmd code { flex: 1; min-width: 0; display: block; padding: 8px 10px; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; overflow-x: auto; white-space: nowrap; }
+.cmd button { border: 1px solid var(--line); background: var(--bg); border-radius: 6px; padding: 0 10px; font-size: 13px; }
+pre.json {
+  margin: 0; padding: 10px 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 6px;
+  font: 12px/1.45 var(--font-mono); overflow-x: auto; max-height: 260px;
+}
+.json-label { font: 700 12px/1 var(--font-mono); margin-top: 4px; }
+.empty-panel { color: var(--muted); font-size: 14px; }
+
+footer { font-size: 13px; color: var(--muted); max-width: 72ch; }
+
+@media (max-width: 900px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .panel {
+    position: fixed; top: auto; left: 0; right: 0; bottom: 0; z-index: 20; max-height: 58vh;
+    border-radius: 14px 14px 0 0; border-bottom: 0;
+    padding: 16px max(16px, env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+    box-shadow: 0 -8px 30px rgb(0 0 0 / .18);
+  }
+  .close { display: block; }
+  .legend { margin-left: 0; }
+  .chip { width: calc(50vw - 30px); max-width: 10rem; }
+}
+@media (prefers-reduced-motion: reduce) { .chip { transition: none; } }
+</style>
+
+<div class="page">
+  <header>
+    <div class="eyebrow">Inventario DIFER · tests/</div>
+    <h1>Cascada de tests</h1>
+    <p class="lede">Los 107 tests en sus 8 niveles. Toca uno para ver qué revisa, de qué depende, quién depende de él y el JSON que espera. Todo corre local con moto, sin AWS ni internet.</p>
+    <div class="stats" id="stats"></div>
+    <div class="strip" id="strip" aria-label="Tests por nivel"></div>
+  </header>
+
+  <div class="toolbar">
+    <input id="search" type="search" placeholder="Buscar: PIN, J-15, foto, Danubio…" aria-label="Buscar tests">
+    <button class="toggle" id="critical-toggle" aria-pressed="false">Cadena crítica</button>
+    <div class="legend">
+      <span><i style="background:var(--accent)"></i>de qué depende</span>
+      <span><i style="background:var(--down)"></i>lo necesitan</span>
+    </div>
+  </div>
+
+  <div class="layout">
+    <div class="map" id="map">
+      <svg class="links" id="links" aria-hidden="true"></svg>
+    </div>
+    <aside class="panel" id="panel" aria-live="polite"></aside>
+  </div>
+
+  <footer>Fuente: <code>tests/README.md</code> y los nombres de función en cada archivo. El estado (✅) es el que dice el README en el commit f3e4bb0, no una corrida en vivo. Dentro de un nivel, <code>pytest-dependency</code> omite un test si su dependencia falló; <code>run_cascade.py</code> se detiene en el primer nivel que falle.</footer>
+</div>
+
+<script>
+const LEVELS = [
+  { key: 'U', number: 1, name: 'Unitarios', note: 'lógica pura, sin red', folder: 'tests/backend/unit/', cli: 'unit' },
+  { key: 'E', number: 2, name: 'Entorno local', note: 'moto + seed + servidor', folder: 'tests/environment/', cli: 'environment' },
+  { key: 'D', number: 3, name: 'Base de datos', note: 'consultas DynamoDB', folder: 'tests/backend/database/', cli: 'database' },
+  { key: 'S', number: 4, name: 'Fotos en S3', note: 'formulario firmado', folder: 'tests/backend/storage/', cli: 'storage' },
+  { key: 'A', number: 5, name: 'API / JSON', note: 'cada endpoint y su JSON', folder: 'tests/backend/api/', cli: 'api' },
+  { key: 'I', number: 6, name: 'Pantallas', note: 'Playwright en celular (Pixel 7)', folder: 'tests/browser/ui/', cli: 'ui' },
+  { key: 'F', number: 7, name: 'Flujos', note: 'las 5 tiendas a la vez', folder: 'tests/browser/flows/', cli: 'flows' },
+  { key: 'C', number: 8, name: 'Conteo', note: 'celular + servidor', folder: 'tests/browser/flows/', cli: 'flows' },
+];
+
+const FILES = [
+  'tests/backend/unit/test_product.py', 'tests/backend/unit/test_pin.py', 'tests/backend/unit/test_store_pin.py',
+  'tests/backend/unit/test_token.py', 'tests/backend/unit/test_photo.py', 'tests/backend/unit/test_responses.py',
+  'tests/environment/test_environment.py', 'tests/backend/database/test_stores.py', 'tests/backend/database/test_catalog.py',
+  'tests/backend/database/test_photos.py', 'tests/backend/storage/test_photo_bucket.py', 'tests/backend/api/test_01_sessions.py',
+  'tests/backend/api/test_02_products.py', 'tests/backend/api/test_03_photos.py', 'tests/backend/api/test_04_counts.py',
+  'tests/backend/api/test_05_json_contract.py', 'tests/browser/ui/test_01_entrance.py', 'tests/browser/ui/test_02_photo_list.py',
+  'tests/browser/ui/test_03_photo_upload.py', 'tests/browser/ui/test_04_night_mode.py', 'tests/browser/flows/test_stores_together.py',
+  'tests/browser/flows/test_counts.py',
+];
+
+// [id, group, short name, what it checks (README), depends on (README), file index, test function]
+const TESTS = [
+  ['U-01', 'Productos', 'Quita ceros al código', '`normalize_barcode("00200117467")` → `"200117467"`; `"0014373"` → `"14373"`', '—', 0, 'test_u01_normalize_barcode_drops_leading_zeros'],
+  ['U-02', 'Productos', 'Rechaza códigos inválidos', '`normalize_barcode` rechaza vacío, espacios o letras → `InvalidBarcode`', 'U-01', 0, 'test_u02_normalize_barcode_refuses_empty_spaces_and_letters'],
+  ['U-03', 'Productos', 'Reconoce id interno', '`is_internal_id`: `"DF0001"` sí; `"P303"`, `"200118939"`, `"DF1"` no', '—', 0, 'test_u03_is_internal_id'],
+  ['U-04', 'Productos', 'Siguiente id interno', '`next_internal_id("DF0018")` → `"DF0019"`', 'U-03', 0, 'test_u04_next_internal_id'],
+  ['U-05', 'Productos', 'Clasifica un código', '`classify_code`: `"DF0002"` → id interno; `"0014373"` → código de barras `"14373"`; `"P1532"` → código viejo', 'U-01, U-03', 0, 'test_u05_classify_code'],
+  ['U-06', 'Productos', 'Catálogo del seed válido', 'Seed del catálogo: 18 ids únicos con formato válido, ningún código de barras empieza por `DF`, y `DF0001`, `DF0006` y `DF0013` sin código de barras', 'U-01, U-03', 0, 'test_u06_catalog_ids_are_unique_and_barcodes_never_look_internal'],
+  ['U-07', 'PIN', 'Formato del PIN', '`validate_pin_format`: `"4821"` válido; `"482"`, `"48a1"`, `"48210"`, `""` → `InvalidPinFormat`', '—', 1, 'test_u07_validate_pin_format'],
+  ['U-08', 'PIN', 'Hash y verificación', '`hash_pin` / `verify_pin`: el PIN correcto pasa, otro falla, y el hash no contiene el PIN', 'U-07', 1, 'test_u08_hash_pin_and_verify_pin'],
+  ['U-09', 'PIN', 'Vence en el segundo exacto', '`is_pin_expired(expires_at, now)`: un segundo antes no vence; un segundo después sí', '—', 2, 'test_u09_pin_expires_exactly_at_its_time'],
+  ['U-10', 'PIN', '5.º fallo bloquea 15 min', '`register_failure`: los intentos 1 a 4 descuentan `attempts_left`; el 5.º pone `locked_until = now + 15 min`', '—', 2, 'test_u10_fifth_failure_locks_for_15_minutes'],
+  ['U-11', 'PIN', 'Token ida y vuelta', '`create_token` → `read_token` devuelve `store_id`, `photo_set_ids` y `expires_at` (la medianoche de hoy, hora Colombia)', '—', 3, 'test_u11_token_round_trip'],
+  ['U-12', 'PIN', 'Token vencido', 'Token vencido → `SessionExpired`', 'U-11', 3, 'test_u12_expired_token'],
+  ['U-13', 'PIN', 'Token alterado', 'Token con la firma alterada → `InvalidToken`', 'U-11', 3, 'test_u13_tampered_or_foreign_token'],
+  ['U-14', 'PIN', 'PINs del día no triviales', '`generate_daily_pins` da un PIN de 4 dígitos distinto para cada tienda, y nunca uno trivial (`0000`, `1111`, `1234`, `4321`)', 'U-07', 1, 'test_u14_generate_daily_pins_gives_different_non_trivial_pins'],
+  ['U-15', 'Fotos', 'Tipo de foto', '`validate_photo_kind`: `box` y `store` válidos; `selfie` → `InvalidPhotoKind`', '—', 4, 'test_u15_validate_photo_kind'],
+  ['U-16', 'Fotos', 'Formato y peso', '`validate_upload`: jpeg, png, webp y heic válidos; `application/pdf` → `NotAnImage`; 15 MB + 1 byte → `PhotoTooLarge`', '—', 4, 'test_u16_validate_upload_type_and_size'],
+  ['U-17', 'Fotos', 'Arma la clave de la foto', '`build_photo_key("DF0002", "box", 2026-11-28 10:15:00Z, "image/jpeg")` → `"DF0002/box/20261128T101500Z-3f9a.jpg"`', 'U-15', 4, 'test_u17_photo_key_carries_product_kind_and_time'],
+  ['U-18', 'Fotos', 'Lee la clave de la foto', '`parse_photo_key` hace lo inverso; un formato ajeno (`../x.jpg`) → `InvalidPhotoKey`', 'U-17', 4, 'test_u18_parse_photo_key_refuses_foreign_keys'],
+  ['U-19', 'Fotos', 'PIN vence a medianoche', '`pin_expires_at(now)` → la medianoche siguiente en hora Colombia (`2026-11-28 10:15` → `2026-11-29T05:00:00Z`)', 'U-09', 2, 'test_u19_pin_ends_at_next_midnight_in_colombia'],
+  ['U-20', 'Respuestas', 'Una excepción, un código', '`error_response`: cada excepción produce **un** estado HTTP y **un** código (ver tabla de errores)', '—', 5, 'test_u20_each_exception_has_one_status_and_one_code'],
+  ['U-21', 'Respuestas', 'README cumple los schemas', 'Cada ejemplo JSON del README cumple su schema en `backend/api/response_schemas.py` (así el README no se desactualiza)', '—', 5, 'test_u21_readme_examples_match_their_schemas'],
+
+  ['E-01', 'Preparación', 'Versiones de la .venv', 'La `.venv` está activa y las versiones instaladas son las de `requirements.txt`', 'Nivel 1', 6, 'test_e01_venv_has_the_pinned_versions'],
+  ['E-02', 'Preparación', 'moto responde', 'moto arranca en `localhost:5000` y responde a DynamoDB y S3', 'E-01', 6, 'test_e02_moto_answers_for_dynamodb_and_s3'],
+  ['E-03', 'Preparación', 'Tablas = plantilla SAM', 'Se crean las tablas y el bucket locales con el **mismo esquema** que `infra/template.yaml`', 'E-02', 6, 'test_e03_local_tables_match_the_aws_template'],
+  ['E-04', 'Preparación', 'Seed cargado', 'El seed carga 5 tiendas, 5 PINs, 1 conjunto, 18 productos y 15 códigos de barras', 'E-03', 6, 'test_e04_seed_loaded'],
+  ['E-05', 'Preparación', 'Servidor local responde', 'El servidor local responde en `localhost:8000`: `GET /api/health` → **J-01**', 'E-04', 6, 'test_e05_local_server_answers_health'],
+  ['E-06', 'Preparación', 'Cada corrida empieza limpia', 'Al terminar la corrida se borran todos los datos locales (cada corrida empieza limpia)', 'E-04', 6, 'test_e06_reset_leaves_only_the_seed'],
+
+  ['D-01', 'Tiendas y PIN', 'Buscar tienda', '`get_store("danubio")` → Danubio; `get_store("bosa")` → `StoreNotFound`', 'E-04', 7, 'test_d01_get_store_by_id'],
+  ['D-02', 'Tiendas y PIN', 'Listar tiendas', '`list_stores()` → las 5, ordenadas por nombre', 'E-04', 7, 'test_d02_list_stores_sorted_by_name'],
+  ['D-03', 'Tiendas y PIN', 'Guardar PIN', '`save_pin` guarda el hash y la fecha de vencimiento; `get_pin` los devuelve', 'E-04, U-08', 7, 'test_d03_save_pin_keeps_hash_and_expiry'],
+  ['D-04', 'Tiendas y PIN', 'Contar fallos y bloquear', '`update_attempts` con `StorePin.with_failure` suma 1; al 5.º guarda `locked_until`', 'D-03, U-10', 7, 'test_d04_failures_count_and_fifth_locks'],
+  ['D-05', 'Tiendas y PIN', 'Login correcto reinicia', 'Un login correcto pone `failed_attempts` en 0', 'D-04', 7, 'test_d05_correct_login_resets_failures'],
+  ['D-06', 'Tiendas y PIN', 'PIN nuevo quita bloqueo', '`save_pin` (PIN del día, del script del administrador) pone los intentos en 0 y borra el bloqueo', 'D-04', 7, 'test_d06_new_daily_pin_clears_attempts_and_lock'],
+  ['D-07', 'Productos', 'Buscar producto', '`get_product("DF0002")` → el producto; `"DF9999"` → `ProductNotFound`', 'E-04', 8, 'test_d07_get_product_by_internal_id'],
+  ['D-08', 'Productos', 'Productos por código', '`find_products("barcode", "200118939")` → `[DF0002]`; con `DF9001` agregado → `[DF0002, DF9001]`; un código desconocido → `[]`', 'D-07, U-01', 8, 'test_d08_barcode_returns_every_product_that_shares_it'],
+  ['D-09', 'Productos', 'Buscar conjunto', '`get_product_set("pestaninas")` → «Pestañinas»; `"labiales"` → `ProductSetNotFound`', 'E-04', 8, 'test_d09_get_product_set'],
+  ['D-10', 'Productos', 'Productos del conjunto', '`list_products_of_set("pestaninas")` → 18, en orden de marca y nombre', 'D-07', 8, 'test_d10_set_products_sorted_by_brand_then_name'],
+  ['D-11', 'Fotos', 'Guardar y leer foto', '`save_photo` guarda; `get_photos("DF0002")` → `[box]`', 'D-07', 9, 'test_d11_save_and_read_photo'],
+  ['D-12', 'Fotos', 'Mismo tipo reemplaza', '`save_photo` del mismo `kind` **reemplaza**: sigue habiendo 1 registro y la clave es la nueva', 'D-11', 9, 'test_d12_same_kind_replaces_previous_photo'],
+  ['D-13', 'Fotos', 'Borrar foto', '`delete_photo` borra; borrar una inexistente → `PhotoNotFound`', 'D-11', 9, 'test_d13_delete_photo_then_missing_is_not_found'],
+  ['D-14', 'Fotos', 'Fotos del conjunto, 1 consulta', '`list_photos_of_set("pestaninas")` trae las fotos de los 18 productos en **una** consulta', 'D-11', 9, 'test_d14_set_photos_come_in_one_query'],
+
+  ['S-01', 'Bucket', 'Formulario firmado', '`create_upload_form` devuelve `url` y `fields` con la clave, el `Content-Type` y el límite de 15 MB', 'E-03, U-17', 10, 'test_s01_upload_form_has_key_type_and_size_limit'],
+  ['S-02', 'Bucket', 'Subir jpeg de 2 MB', 'Subir un jpeg de 2 MB con ese formulario funciona', 'S-01', 10, 'test_s02_two_megabyte_jpeg_uploads_with_the_form'],
+  ['S-03', 'Bucket', 'Detalles reales en S3', '`photo_details(key)` devuelve el tamaño y el tipo reales; una clave que no existe → `UploadNotFound`', 'S-02', 10, 'test_s03_photo_details_are_read_from_s3'],
+  ['S-04', 'Bucket', 'URL relativa', '`photo_url(key)` arma `/photos/<key>` (relativo: la página, la API y las fotos comparten origen)', 'U-17', 10, 'test_s04_photo_url_is_relative_to_the_site'],
+  ['S-05', 'Bucket', 'Reemplazar guarda original', 'Reemplazar una foto **no** borra el archivo anterior del bucket (se guardan los originales)', 'S-02', 10, 'test_s05_replacing_a_photo_keeps_the_original_object'],
+
+  ['A-01', 'Salud y tiendas', 'Salud', '`GET /api/health` → 200 **J-01**', 'E-05', 11, 'test_a01_health'],
+  ['A-02', 'Salud y tiendas', 'Tiendas sin token', '`GET /api/stores` (sin token, para la pantalla de entrada) → 200 **J-02**, 5 tiendas', 'D-02', 11, 'test_a02_stores_without_token'],
+  ['A-03', 'Login', 'Login correcto', '`POST /api/sessions` con Danubio y `4821` → 200 **J-03**', 'D-03, U-11, U-19', 11, 'test_a03_login_with_right_pin'],
+  ['A-04', 'Login', 'PIN incorrecto', 'PIN incorrecto → 401 **J-04**, `attempts_left: 4`', 'A-03, D-04', 11, 'test_a04_wrong_pin_answers_attempts_left'],
+  ['A-05', 'Login', '5 fallos bloquean', '5 PINs incorrectos y luego el correcto → 423 **J-05** en ambos', 'A-04', 11, 'test_a05_five_wrong_pins_lock_the_store'],
+  ['A-06', 'Login', 'PIN mal escrito no cuenta', 'PIN `48a1` → 400 **J-06**, y **no** cuenta como intento', 'A-03, U-07', 11, 'test_a06_malformed_pin_is_not_counted'],
+  ['A-07', 'Login', 'Tienda inexistente', 'Tienda `bosa` → 404 **J-07**', 'A-03, D-01', 11, 'test_a07_unknown_store'],
+  ['A-08', 'Login', 'PIN de ayer', 'San Mateo con el PIN de ayer → 401 **J-08**', 'A-03, U-09', 11, 'test_a08_san_mateo_with_yesterdays_pin'],
+  ['A-09', 'Login', 'Sesión actual', '🔒 `GET /api/sessions/current` → 200 **J-09**', 'A-03', 11, 'test_a09_current_session'],
+  ['A-10', 'Login', 'Token faltante o malo', '`GET /api/sessions/current` sin token / con firma alterada / vencido → 401 **J-10** / **J-11** / **J-12**', 'A-09, U-12, U-13', 11, 'test_a10_missing_tampered_or_expired_token'],
+  ['A-11', 'Login', 'Nunca se ve el PIN', 'Ninguna respuesta de la API contiene el PIN ni su hash → sin coincidencias', 'A-03…A-10', 11, 'test_a11_no_answer_shows_a_pin_or_its_hash'],
+  ['A-12', 'Productos', 'Conjunto con 18', '🔒 `GET /api/product-sets/pestaninas` → 200 **J-13**, 18 productos', 'A-09, D-10, D-14', 12, 'test_a12_product_set_has_18_products'],
+  ['A-13', 'Productos', 'Buscar por código', '🔒 `GET /api/products/lookup?code=00200117467` · `?code=DF0001` · `?code=99999` → 200 **J-14** con `[DF0008]` · `[DF0001]` · `[]`', 'A-09, D-08, U-05', 12, 'test_a13_lookup_by_barcode_internal_id_and_unknown_code'],
+  ['A-14', 'Fotos', 'Danubio pide formulario', '🔒 Danubio: `POST /api/photos/upload-form` para `DF0002`, `box` → 200 **J-15**', 'A-09, D-07, S-01', 13, 'test_a14_danubio_asks_for_an_upload_form'],
+  ['A-15', 'Fotos', 'Soacha Parque también', '🔒 Soacha Parque pide lo mismo (todas las tiendas pueden subir) → 200 **J-15**', 'A-14', 13, 'test_a15_soacha_parque_asks_for_an_upload_form'],
+  ['A-16', 'Fotos', 'Formularios rechazados', '🔒 `kind: selfie` / `application/pdf` / 16 MB / `DF9999` → 400 **J-17** / 400 **J-18** / 400 **J-19** / 404 **J-20**', 'A-14, U-15, U-16', 13, 'test_a16_rejected_upload_forms'],
+  ['A-17', 'Fotos', 'Subir y confirmar', '🔒 Subir con el formulario y luego `POST /api/photos` → 201 **J-21**', 'A-14, S-02, D-11', 13, 'test_a17_upload_then_confirm'],
+  ['A-18', 'Fotos', 'Foto que no llegó', '🔒 Confirmar una `photo_key` que nunca se subió → 404 **J-22**', 'A-17, S-03', 13, 'test_a18_confirm_a_photo_that_was_never_uploaded'],
+  ['A-19', 'Fotos', 'Clave manipulada', '🔒 Confirmar una clave manipulada (`../x.jpg`) → 400 **J-23**', 'A-17, U-18', 13, 'test_a19_confirm_a_manipulated_key'],
+  ['A-20', 'Fotos', '16 MB sin formulario', '🔒 Confirmar un archivo de 16 MB subido saltándose el formulario → 400 **J-19**', 'A-17, S-03', 13, 'test_a20_confirm_a_file_uploaded_past_the_form'],
+  ['A-21', 'Fotos', 'Ver fotos', '🔒 `GET /api/products/DF0002/photos` → 200 **J-24**', 'A-17', 13, 'test_a21_list_the_photos_of_a_product'],
+  ['A-22', 'Fotos', 'Otra tienda reemplaza', '🔒 Soacha Parque sube y confirma otra foto `box` para `DF0002` (la de Danubio) → **J-24** muestra solo la nueva', 'A-21, D-12', 13, 'test_a22_another_store_replaces_the_box_photo'],
+  ['A-23', 'Fotos', 'Borrar dos veces', '🔒 `DELETE /api/products/DF0002/photos/box`, dos veces → 204 la 1.ª, 404 **J-25** la 2.ª', 'A-21, D-13', 13, 'test_a23_delete_a_photo_twice'],
+  ['A-24', 'Contrato', 'JSON en utf-8', 'Todas las respuestas traen `Content-Type: application/json; charset=utf-8` (menos el 204)', 'A-01…A-23', 15, 'test_a24_json_answers_declare_utf8'],
+  ['A-25', 'Conteo', 'Enviar conteo', '🔒 `POST /api/counts` con el conteo de Danubio del día → 201 **J-30**', 'A-09', 14, 'test_a25_send_the_count'],
+  ['A-26', 'Conteo', 'Reenviar reemplaza', '🔒 Enviar otra versión del mismo conteo: no se duplica y `GET` muestra la segunda → 201 **J-30**, después 200 **J-31** con la segunda versión', 'A-25', 14, 'test_a26_sending_again_replaces_the_count'],
+  ['A-27', 'Conteo', 'Otra tienda no lee', '🔒 Soacha Parque lee el conteo de Danubio → 403 **J-16**', 'A-25', 14, 'test_a27_another_store_cannot_read_the_count'],
+  ['A-28', 'Conteo', 'Conteo inválido', '🔒 Producto desconocido o unidades negativas: `POST /api/counts` → 400 **J-27**; `GET` de un día que nunca se envió → 404 **J-26**', 'A-25', 14, 'test_a28_invalid_count_and_a_day_never_sent'],
+
+  ['I-01', 'Entrada', 'Muestra las 5 tiendas', 'La pantalla de entrada muestra las 5 tiendas', 'A-02', 16, 'test_i01_entrance_lists_the_five_stores'],
+  ['I-02', 'Entrada', 'Casillas y teclado', 'Tocar una tienda abre 4 casillas y un teclado numérico en pantalla; el teclado físico también sirve', 'I-01', 16, 'test_i02_store_opens_pin_boxes_and_keypad_and_keyboard_works'],
+  ['I-03', 'Entrada', 'Entra con PIN correcto', 'Con el PIN correcto entra solo al completar los 4 números y muestra «Hola Danubio 👋» con «Contar pestañinas» y «Subir fotos»', 'I-02, A-03', 16, 'test_i03_right_pin_enters_only_after_four_digits'],
+  ['I-04', 'Entrada', 'PIN incorrecto sacude', 'Con un PIN incorrecto las casillas se sacuden, se limpian y muestra «PIN incorrecto. Te quedan 4 intentos» (y «Te queda 1 intento» en el 4.º)', 'I-02, A-04', 16, 'test_i04_wrong_pin_shakes_clears_and_counts_attempts'],
+  ['I-05', 'Entrada', 'Tienda bloqueada', 'Con la tienda bloqueada muestra la hora de desbloqueo, desactiva el teclado y la lista de tiendas muestra un candado', 'I-04, A-05', 16, 'test_i05_locked_store_shows_time_disables_keypad_and_shows_lock'],
+  ['I-06', 'Entrada', 'PIN vencido', 'Con el PIN vencido muestra «Ese PIN ya venció. Pide el de hoy al administrador»', 'I-02, A-08', 16, 'test_i06_expired_pin_asks_for_todays_pin'],
+  ['I-07', 'Entrada', 'Recargar mantiene sesión', 'Recargar la página mantiene la sesión (el token queda en `localStorage`)', 'I-03', 16, 'test_i07_reload_keeps_the_session_in_local_storage'],
+  ['I-08', 'Entrada', 'Medianoche cierra sesión', 'A la medianoche el token vence y vuelve a la entrada con un aviso', 'I-07, A-10', 16, 'test_i08_ended_session_sends_store_back_with_notice'],
+  ['I-09', 'Entrada', 'Salir', '«Salir» borra el token y vuelve a la entrada', 'I-03', 16, 'test_i09_logout_clears_the_token_and_returns_to_stores'],
+  ['I-10', 'Fotos', '18 productos y filtros', 'Danubio ve los 18 productos, «0/18 completos» y filtros por marca (Cyzone → 3)', 'I-03, A-12', 17, 'test_i10_danubio_sees_18_products_grouped_by_brand'],
+  ['I-11', 'Fotos', 'Otra tienda ve lo mismo', 'Soacha Parque ve las mismas fotos con los botones de subir, cambiar y quitar', 'I-03, A-12', 17, 'test_i11_soacha_parque_sees_the_same_photos_and_can_change_or_remove'],
+  ['I-12', 'Fotos', 'Subir foto en pantalla', 'Elegir «Empacada» → elegir imagen → vista previa → «Foto guardada»; el contador avanza al tener las 2 fotos', 'I-10, A-17', 18, 'test_i12_empacada_photo_is_saved_and_counter_advances_with_both'],
+  ['I-13', 'Fotos', 'PDF rechazado', 'Elegir un PDF muestra «El archivo no es una imagen»', 'I-12, A-16', 18, 'test_i13_pdf_is_refused_with_message'],
+  ['I-14', 'Fotos', 'Sin red: reintentar', 'Si se corta la red al subir: mensaje + «Reintentar», y la foto elegida no se pierde', 'I-12', 18, 'test_i14_lost_signal_keeps_the_photo_and_retry_saves_it'],
+  ['I-15', 'Fotos', 'Confirmar reemplazo', 'Reemplazar una foto pide confirmación en una hoja propia de la app (no un `confirm()` del navegador)', 'I-12, A-22', 18, 'test_i15_replace_asks_in_app_sheet_and_no_keeps_the_photo'],
+  ['I-16', 'Fotos', 'Quitar foto', '«Quitar foto» la borra: el espacio vuelve a «+» y el producto deja de estar completo', 'I-12, A-23', 18, 'test_i16_remove_deletes_the_photo_and_the_slot_goes_back_to_empty'],
+  ['I-17', 'Fotos', 'Filtro «Faltan fotos»', 'El filtro «Faltan fotos» muestra solo los productos incompletos', 'I-12', 18, 'test_i17_missing_filter_shows_only_incomplete_products'],
+  ['I-18', 'Fotos', 'Escanear código', 'Escribir o escanear `00200117467` resalta la fila de `DF0008`; con código repetido pregunta cuál producto es', 'I-10, A-13', 17, 'test_i18_code_finds_product_and_repeated_code_asks_which'],
+  ['I-19', 'Fotos', 'Modo noche AA', 'El modo noche se lee bien en la entrada y en las fotos (contraste WCAG AA ≥ 4.5:1)', 'I-03, I-10', 19, 'test_i19_night_mode_text_meets_aa_contrast_on_login_and_photos'],
+
+  ['F-01', 'Varias tiendas', 'Las 5 entran a la vez', 'Las 4 tiendas con PIN vigente entran a la vez y cada una ve **su** nombre (las sesiones no se cruzan); San Mateo ve «PIN vencido»', 'Nivel 6', 20, 'test_f01_stores_log_in_at_once_without_mixing_sessions'],
+  ['F-02', 'Varias tiendas', 'Danubio sube 36 fotos', 'Danubio sube `box` y `store` de los 18 productos → «18/18 completos»', 'F-01, I-12', 20, 'test_f02_danubio_uploads_all_36_photos'],
+  ['F-03', 'Varias tiendas', 'Las otras ven y editan', 'Soacha Parque, Soacha Centro y Terreros ven las mismas 36 fotos; Soacha Parque cambia la de `DF0005` y Danubio la ve al recargar', 'F-02, I-11', 20, 'test_f03_other_stores_see_and_edit_the_same_photos'],
+  ['F-04', 'Varias tiendas', 'Gana el último cambio', 'Danubio y Terreros cambian la foto `box` de `DF0002` casi al mismo tiempo: queda la última y las dos tiendas ven la misma', 'F-03', 20, 'test_f04_last_change_of_the_same_photo_wins'],
+  ['F-05', 'Varias tiendas', 'Un bloqueo no frena a otras', '5 PINs incorrectos en Soacha Centro la bloquean; las otras siguen entrando sin problema', 'F-01', 20, 'test_f05_locked_store_does_not_block_the_others'],
+  ['F-06', 'Varias tiendas', 'PINs del día', '`scripts/daily_pins.py` crea los 5 PINs del día y arma el texto para enviarlos → San Mateo entra con el nuevo; el PIN de ayer ya no sirve', 'F-01, D-06, U-14', 20, 'test_f06_daily_pins_replace_yesterdays'],
+
+  ['C-00', 'Conteo sincronizado', 'Mismo conjunto', 'Las tiendas cuentan el mismo conjunto (`pestaninas`, 18 productos)', '—', 21, 'test_c00_every_store_counts_the_same_set'],
+  ['C-01', 'Conteo sincronizado', 'Sin señal, se guarda', 'Sin red, el conteo queda en `localStorage` y la pantalla dice «Sin señal»; al volver la red se envía solo', 'C-00', 21, 'test_c01_without_signal_the_count_stays_on_the_phone'],
+  ['C-02', 'Conteo sincronizado', 'Sincroniza al volver', 'Al volver la red, `POST /api/counts` sincroniza → 201 **J-30**', 'C-01', 21, 'test_c02_server_has_the_synced_count'],
+  ['C-03', 'Conteo sincronizado', 'Reemplaza, no duplica', 'Un celular sin conteo de hoy primero trae el del servidor; seguir contando reemplaza, **no** duplica ni borra lo de otro celular', 'C-02', 21, 'test_c03_sending_again_replaces_instead_of_adding'],
+  ['C-04', 'Conteo sincronizado', 'Respuesta del conteo', '🔒 `GET /api/counts/danubio/pestaninas/2026-11-28` → 200 **J-31**', 'C-02', 21, 'test_c04_count_answer_matches_its_schema'],
+  ['C-05', 'Conteo sincronizado', 'Diferencia = conteo', 'El stock esperado es 0 en todos, así que la diferencia es igual al conteo', 'C-04', 21, 'test_c05_expected_stock_is_zero_so_difference_equals_units'],
+  ['C-06', 'Conteo sincronizado', 'WhatsApp sin servidor', 'El botón de WhatsApp arma el mismo texto que hoy (con emojis), aunque el servidor no responda', 'C-00', 21, 'test_c06_whatsapp_report_works_even_if_the_server_is_down'],
+  ['C-07', 'Conteo sincronizado', 'No lee otra tienda', 'Una tienda no puede leer el conteo de otra → 403 **J-16** (escribir no puede: la tienda sale del token)', 'C-02', 21, 'test_c07_a_store_cannot_read_another_stores_count'],
+];
+
+const CRITICAL_CHAIN = ['U-07', 'U-08', 'D-03', 'A-03', 'U-11', 'A-09', 'A-14', 'D-09', 'S-02', 'A-17', 'A-21', 'I-03', 'I-12', 'F-02', 'F-03'];
+
+const JSON_EXAMPLES = {
+  'J-01': { status: 200, body: { status: 'ok', stage: 'local' } },
+  'J-02': { status: 200, body: { stores: [{ id: 'danubio', name: 'Danubio' }, { id: 'san_mateo', name: 'San Mateo' }, { id: 'soacha_centro', name: 'Soacha Centro' }, { id: 'soacha_parque', name: 'Soacha Parque' }, { id: 'terreros', name: 'Terreros' }] } },
+  'J-03': { status: 200, body: { token: 'eyJhbGciOiJIUzI1NiJ9.eyJzdG9yZV9pZCI6ImRhbnViaW8ifQ.firma', expires_at: '2026-11-29T05:00:00Z', store: { id: 'danubio', name: 'Danubio' }, photo_set_ids: ['pestaninas'] } },
+  'J-04': { status: 401, body: { error: 'wrong_pin', message: 'PIN incorrecto. Te quedan 4 intentos', attempts_left: 4 } },
+  'J-05': { status: 423, body: { error: 'store_locked', message: 'Demasiados intentos. Intenta de nuevo a las 10:30', locked_until: '2026-11-28T15:30:00Z' } },
+  'J-06': { status: 400, body: { error: 'invalid_pin_format', message: 'El PIN son 4 números' } },
+  'J-07': { status: 404, body: { error: 'store_not_found', message: 'Esa tienda no existe' } },
+  'J-08': { status: 401, body: { error: 'pin_expired', message: 'Ese PIN ya venció. Pide el de hoy al administrador' } },
+  'J-09': { status: 200, body: { expires_at: '2026-11-29T05:00:00Z', store: { id: 'danubio', name: 'Danubio' }, photo_set_ids: ['pestaninas'] } },
+  'J-10': { status: 401, body: { error: 'missing_token', message: 'Inicia sesión para continuar' } },
+  'J-11': { status: 401, body: { error: 'invalid_token', message: 'Tu sesión no es válida. Inicia sesión de nuevo' } },
+  'J-12': { status: 401, body: { error: 'session_expired', message: 'Tu sesión terminó. Inicia sesión de nuevo' } },
+  'J-13': { status: 200, body: { id: 'pestaninas', name: 'Pestañinas', products: [{ id: 'DF0001', barcodes: [], legacy_code: 'P303', name: 'Primer Pestañas Esika', brand: 'Esika', photos: [] }, { id: 'DF0002', barcodes: ['200118939'], legacy_code: 'P1532', name: 'Mascara De Pestañas Magnetic Lash', brand: 'Cyzone', photos: [{ kind: 'box', url: '/photos/DF0002/box/20261128T101500Z-3f9a.jpg', uploaded_at: '2026-11-28T10:15:00Z', uploaded_by: 'danubio' }] }] }, note: 'se muestran 2 de los 18 productos' },
+  'J-14': { status: 200, body: { code: '00200117467', matched_by: 'barcode', products: [{ id: 'DF0008', name: 'Mega Full Size Máscara de Pestañas Fácil Retirado', brand: 'Esika' }] } },
+  'J-15': { status: 200, body: { photo_key: 'DF0002/box/20261128T101500Z-3f9a.jpg', upload: { url: 'http://localhost:5000/difer-local-photos', fields: { key: 'DF0002/box/20261128T101500Z-3f9a.jpg', 'Content-Type': 'image/jpeg', policy: 'eyJjb25kaXRpb25zIjpbXX0=', 'x-amz-signature': '3f1a…' } }, expires_in_seconds: 300, max_size_bytes: 15728640 } },
+  'J-16': { status: 403, body: { error: 'not_your_store', message: 'Solo puedes ver el conteo de tu tienda' } },
+  'J-17': { status: 400, body: { error: 'invalid_photo_kind', message: 'La foto debe ser «Empacada» o «En tienda»' } },
+  'J-18': { status: 400, body: { error: 'not_an_image', message: 'El archivo no es una imagen' } },
+  'J-19': { status: 400, body: { error: 'photo_too_large', message: 'La foto pesa más de 15 MB', max_size_bytes: 15728640 } },
+  'J-20': { status: 404, body: { error: 'product_not_found', message: 'Ese producto no existe' } },
+  'J-21': { status: 201, body: { product_id: 'DF0002', kind: 'box', url: '/photos/DF0002/box/20261128T101500Z-3f9a.jpg', uploaded_at: '2026-11-28T10:15:00Z', uploaded_by: 'danubio' } },
+  'J-22': { status: 404, body: { error: 'upload_not_found', message: 'La foto no llegó. Intenta subirla de nuevo' } },
+  'J-23': { status: 400, body: { error: 'invalid_photo_key', message: 'La referencia de la foto no es válida' } },
+  'J-24': { status: 200, body: { product_id: 'DF0002', photos: [{ kind: 'box', url: '/photos/DF0002/box/20261128T101500Z-3f9a.jpg', uploaded_at: '2026-11-28T10:15:00Z', uploaded_by: 'danubio' }] } },
+  'J-25': { status: 404, body: { error: 'photo_not_found', message: 'Ese producto no tiene foto «Empacada»' } },
+  'J-26': { status: 404, body: { error: 'count_not_found', message: 'Esa tienda no ha enviado el conteo de ese día' } },
+  'J-27': { status: 400, body: { error: 'invalid_count', message: 'Las unidades deben ser números enteros desde 0' } },
+  'J-30': { status: 201, body: { store_id: 'danubio', set_id: 'pestaninas', date: '2026-11-28', counted_products: 2, total_products: 18, total_units: 6, labels_to_print: 3, saved_at: '2026-11-28T14:02:03Z' } },
+  'J-31': { status: 200, body: { store_id: 'danubio', set_id: 'pestaninas', date: '2026-11-28', items: [{ product_id: 'DF0002', labeled: 3, unlabeled: 1, expected: 0, difference: 4 }, { product_id: 'DF0013', labeled: 0, unlabeled: 2, expected: 0, difference: 2 }], missing_product_ids: ['DF0001', 'DF0003', '…16 en total'], saved_at: '2026-11-28T14:02:03Z' }, note: 'missing_product_ids recortado' },
+};
+
+const tests_by_id = build_test_index();
+const map_element = document.getElementById('map');
+const links_element = document.getElementById('links');
+const panel_element = document.getElementById('panel');
+const search_element = document.getElementById('search');
+const critical_toggle = document.getElementById('critical-toggle');
+const chip_by_id = new Map();
+let selected_id = '';
+
+render_stats();
+render_strip();
+render_map();
+wire_controls();
+open_initial_selection();
+
+function build_test_index() {
+  const index = new Map();
+  for (const [id, group, short_name, description, depends_text, file_index, function_name] of TESTS) {
+    const level = LEVELS.find((candidate) => candidate.key === id[0]);
+    index.set(id, { id, group, short_name, description, depends_text, level, file: FILES[file_index], function_name, depends_on: [], depended_by: [] });
+  }
+  for (const test of index.values()) test.depends_on = expand_dependencies(test.depends_text, index);
+  for (const test of index.values()) {
+    for (const dependency of test.depends_on) index.get(dependency).depended_by.push(test.id);
+  }
+  return index;
+}
+
+function expand_dependencies(depends_text, index) {
+  if (depends_text === '—') return [];
+  return depends_text.split(', ').flatMap((part) => {
+    const level_match = part.match(/^Nivel (\d)$/);
+    if (level_match) return [...index.values()].filter((test) => test.level.number === Number(level_match[1])).map((test) => test.id);
+    const range_match = part.match(/^([A-Z])-(\d+)…[A-Z]-(\d+)$/);
+    if (range_match) return numbered_range(range_match[1], Number(range_match[2]), Number(range_match[3]));
+    return [part];
+  });
+}
+
+function numbered_range(prefix, first, last) {
+  const ids = [];
+  for (let number = first; number <= last; number++) ids.push(`${prefix}-${String(number).padStart(2, '0')}`);
+  return ids;
+}
+
+function render_stats() {
+  const json_codes = new Set(TESTS.flatMap((test) => test[3].match(/J-\d+/g) || []));
+  const items = [
+    [TESTS.length, 'tests', ''], [LEVELS.length, 'niveles', ''], [TESTS.length, 'pasan (README)', 'ok'],
+    [json_codes.size, 'respuestas JSON', ''], ['~3 min', 'la cascada entera', ''],
+  ];
+  document.getElementById('stats').innerHTML = items
+    .map(([value, label, extra_class]) => `<div class="${extra_class}"><strong>${value}</strong><span>${label}</span></div>`).join('');
+}
+
+function render_strip() {
+  const strip = document.getElementById('strip');
+  for (const level of LEVELS) {
+    const count = TESTS.filter((test) => test[0][0] === level.key).length;
+    const button = document.createElement('button');
+    button.style.flex = String(count);
+    button.textContent = `${level.number}·${level.key} ${count}`;
+    button.title = `${level.number} · ${level.name}: ${count} tests`;
+    button.addEventListener('click', () => document.getElementById(`level-${level.key}`).scrollIntoView({ behavior: 'smooth' }));
+    strip.append(button);
+  }
+}
+
+function render_map() {
+  for (const level of LEVELS) {
+    const level_tests = [...tests_by_id.values()].filter((test) => test.level === level);
+    const section = document.createElement('section');
+    section.className = 'level';
+    section.id = `level-${level.key}`;
+    section.innerHTML = /* html */ `
+      <div class="level-head">
+        <h2><span class="num">${level.number}</span>${level.name} <span class="mono">(${level.key})</span></h2>
+        <span class="meta">${level_tests.length} tests · ${level.note} · <code>${level.folder}</code></span>
+      </div>
+      <div class="groups"></div>`;
+    const groups_element = section.querySelector('.groups');
+    for (const group_name of [...new Set(level_tests.map((test) => test.group))]) {
+      groups_element.append(render_group(group_name, level_tests.filter((test) => test.group === group_name)));
+    }
+    map_element.append(section);
+  }
+}
+
+function render_group(group_name, group_tests) {
+  const group = document.createElement('div');
+  group.className = 'group';
+  group.innerHTML = `<div class="group-name">${group_name}</div><div class="chips"></div>`;
+  for (const test of group_tests) {
+    const chip = document.createElement('button');
+    chip.className = 'chip';
+    chip.dataset.id = test.id;
+    chip.innerHTML = `<span class="id">${test.id}</span><span class="short">${escape_html(test.short_name)}</span>`;
+    chip.addEventListener('click', () => select_test(test.id === selected_id ? '' : test.id));
+    chip_by_id.set(test.id, chip);
+    group.querySelector('.chips').append(chip);
+  }
+  return group;
+}
+
+function wire_controls() {
+  search_element.addEventListener('input', refresh_highlights);
+  critical_toggle.addEventListener('click', () => {
+    const is_on = critical_toggle.getAttribute('aria-pressed') !== 'true';
+    critical_toggle.setAttribute('aria-pressed', String(is_on));
+    if (is_on) select_test('');
+    refresh_highlights();
+  });
+  document.addEventListener('keydown', (event) => { if (event.key === 'Escape') select_test(''); });
+  new ResizeObserver(draw_links).observe(map_element);
+  window.addEventListener('hashchange', () => { if (tests_by_id.has(location.hash.slice(1))) select_test(location.hash.slice(1)); });
+}
+
+function open_initial_selection() {
+  const hash_id = location.hash.slice(1);
+  if (tests_by_id.has(hash_id)) select_test(hash_id);
+  else if (window.matchMedia('(min-width: 901px)').matches) select_test('A-17');
+  else select_test('');
+}
+
+function select_test(test_id) {
+  selected_id = test_id;
+  if (test_id) critical_toggle.setAttribute('aria-pressed', 'false');
+  try { history.replaceState(null, '', test_id ? `#${test_id}` : location.pathname); } catch (error) { /* sandboxed frames may refuse history writes */ }
+  refresh_highlights();
+  render_panel();
+}
+
+function refresh_highlights() {
+  const ancestors = selected_id ? walk(selected_id, 'depends_on') : new Set();
+  const descendants = selected_id ? walk(selected_id, 'depended_by') : new Set();
+  const critical_on = critical_toggle.getAttribute('aria-pressed') === 'true';
+  const query = search_element.value.trim().toLowerCase();
+  for (const [id, chip] of chip_by_id) {
+    const test = tests_by_id.get(id);
+    const related = id === selected_id || ancestors.has(id) || descendants.has(id);
+    const matches_query = !query || `${id} ${test.short_name} ${test.description} ${test.group} ${test.function_name}`.toLowerCase().includes(query);
+    chip.classList.toggle('selected', id === selected_id);
+    chip.classList.toggle('ancestor', ancestors.has(id));
+    chip.classList.toggle('descendant', descendants.has(id));
+    chip.classList.toggle('critical', critical_on && CRITICAL_CHAIN.includes(id));
+    chip.classList.toggle('dim', !matches_query || (selected_id && !related) || (critical_on && !CRITICAL_CHAIN.includes(id)));
+  }
+  mark_level_dependencies();
+  draw_links();
+}
+
+function walk(start_id, direction) {
+  const seen = new Set();
+  const pending = [...tests_by_id.get(start_id)[direction]];
+  while (pending.length) {
+    const id = pending.pop();
+    if (seen.has(id)) continue;
+    seen.add(id);
+    pending.push(...tests_by_id.get(id)[direction]);
+  }
+  return seen;
+}
+
+function mark_level_dependencies() {
+  const level_numbers = selected_id ? (tests_by_id.get(selected_id).depends_text.match(/Nivel (\d)/g) || []).map((text) => Number(text.slice(-1))) : [];
+  for (const level of LEVELS) document.getElementById(`level-${level.key}`).classList.toggle('is-dependency', level_numbers.includes(level.number));
+}
+
+function draw_links() {
+  links_element.innerHTML = /* html */ `
+    <defs>
+      <marker id="arrow-up" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="var(--accent)"/></marker>
+      <marker id="arrow-down" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="var(--down)"/></marker>
+    </defs>`;
+  const edges = selected_id ? direct_edges(selected_id) : critical_edges();
+  const map_box = map_element.getBoundingClientRect();
+  for (const { from, to, kind } of edges) links_element.append(edge_path(from, to, kind, map_box));
+}
+
+function direct_edges(test_id) {
+  const test = tests_by_id.get(test_id);
+  const explicit_dependencies = test.depends_text.includes('Nivel') ? [] : test.depends_on;
+  const dependents = test.depended_by.filter((id) => !tests_by_id.get(id).depends_text.includes('Nivel'));
+  return [
+    ...explicit_dependencies.map((id) => ({ from: id, to: test_id, kind: 'up' })),
+    ...dependents.map((id) => ({ from: test_id, to: id, kind: 'down' })),
+  ];
+}
+
+function critical_edges() {
+  if (critical_toggle.getAttribute('aria-pressed') !== 'true') return [];
+  return CRITICAL_CHAIN.flatMap((id) => tests_by_id.get(id).depends_on.filter((dependency) => CRITICAL_CHAIN.includes(dependency))
+    .map((dependency) => ({ from: dependency, to: id, kind: 'up' })));
+}
+
+function edge_path(from_id, to_id, kind, map_box) {
+  const from_box = chip_by_id.get(from_id).getBoundingClientRect();
+  const to_box = chip_by_id.get(to_id).getBoundingClientRect();
+  const start_x = from_box.left + from_box.width / 2 - map_box.left;
+  const end_x = to_box.left + to_box.width / 2 - map_box.left;
+  const same_row = Math.abs(from_box.top - to_box.top) < 4;
+  const start_y = (same_row || from_box.top > to_box.top ? from_box.top : from_box.bottom) - map_box.top;
+  const end_y = (same_row || to_box.top > from_box.top ? to_box.top : to_box.bottom) - map_box.top;
+  const bend = same_row ? -28 : (end_y - start_y) / 2;
+  const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  path.setAttribute('d', `M${start_x} ${start_y} C${start_x} ${start_y + bend} ${end_x} ${end_y - (same_row ? -bend : bend)} ${end_x} ${end_y}`);
+  path.setAttribute('class', kind);
+  path.setAttribute('marker-end', `url(#arrow-${kind})`);
+  return path;
+}
+
+function render_panel() {
+  if (!selected_id) {
+    panel_element.hidden = window.matchMedia('(max-width: 900px)').matches;
+    panel_element.innerHTML = `<p class="empty-panel">Toca un test del mapa para ver qué revisa, de qué depende, qué tests lo necesitan y el JSON que espera.</p>`;
+    return;
+  }
+  panel_element.hidden = false;
+  const test = tests_by_id.get(selected_id);
+  const all_descendants = walk(test.id, 'depended_by');
+  const json_codes = [...new Set(test.description.match(/J-\d+/g) || [])];
+  panel_element.innerHTML = /* html */ `
+    <div class="panel-top">
+      <span class="big-id">${test.id}</span><span class="pill">✓ pasa</span>
+      <button class="close" aria-label="Cerrar">✕</button>
+    </div>
+    <section>
+      <div class="where">${test.level.number} · ${test.level.name} › ${test.group}</div>
+      <p class="what">${inline_markdown(test.description)}</p>
+    </section>
+    <section><h3>Depende de</h3>${render_dependency_refs(test)}</section>
+    <section><h3>Lo necesitan</h3>${render_refs(test.depended_by, 'down')}</section>
+    ${all_descendants.size ? `<div class="impact">Si falla, <strong>${all_descendants.size}</strong> ${all_descendants.size === 1 ? 'test depende' : 'tests dependen'} de él directa o indirectamente.</div>` : ''}
+    <section>
+      <h3>Dónde está</h3>
+      <div class="cmd"><code>${test.file}::${test.function_name}</code></div>
+      <h3 style="margin-top:6px">Correr su nivel</h3>
+      <div class="cmd"><code id="run-command">python scripts/run_cascade.py --level ${test.level.cli}</code><button id="copy-command">Copiar</button></div>
+    </section>
+    ${json_codes.length ? `<section><h3>JSON que espera</h3>${json_codes.map(render_json).join('')}</section>` : ''}`;
+  panel_element.querySelector('.close').addEventListener('click', () => select_test(''));
+  panel_element.querySelector('#copy-command').addEventListener('click', copy_run_command);
+  panel_element.querySelectorAll('.ref[data-id]').forEach((ref) => ref.addEventListener('click', () => select_test(ref.dataset.id)));
+}
+
+function render_dependency_refs(test) {
+  const level_match = test.depends_text.match(/^Nivel (\d)$/);
+  if (!level_match) return render_refs(test.depends_on, 'up');
+  const level = LEVELS[Number(level_match[1]) - 1];
+  return `<div class="refs"><span class="ref level-ref">Todo el nivel ${level.number} · ${level.name} (${test.depends_on.length})</span></div>`;
+}
+
+function render_refs(ids, kind) {
+  if (!ids.length) return `<span class="none">${kind === 'up' ? 'Nada: es un punto de partida.' : 'Ningún test depende de este.'}</span>`;
+  return `<div class="refs">${ids.map((id) => `<button class="ref ${kind}" data-id="${id}" title="${escape_html(tests_by_id.get(id).short_name)}">${id}</button>`).join('')}</div>`;
+}
+
+function render_json(code) {
+  const example = JSON_EXAMPLES[code];
+  if (!example) return '';
+  const note = example.note ? ` · ${example.note}` : '';
+  return `<div class="json-label">${code} · HTTP ${example.status}${note}</div><pre class="json">${escape_html(JSON.stringify(example.body, null, 2))}</pre>`;
+}
+
+function copy_run_command(event) {
+  const button = event.currentTarget;
+  const text = document.getElementById('run-command').textContent;
+  navigator.clipboard.writeText(text).then(() => { button.textContent = 'Copiado'; }).catch(() => {
+    window.getSelection().selectAllChildren(document.getElementById('run-command'));
+    button.textContent = 'Ctrl+C';
+  });
+}
+
+function inline_markdown(text) {
+  return escape_html(text).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+}
+
+function escape_html(text) {
+  return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+</script>
+</html>
