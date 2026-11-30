@@ -97,6 +97,11 @@ class LocalRequestHandler(SimpleHTTPRequestHandler):
         return True
 
 
+class BusyHttpServer(ThreadingHTTPServer):
+    # The default queue holds 5 waiting connections and Windows refuses the rest, so phones opening at once lost their scripts
+    request_queue_size = 128
+
+
 class LocalServer:
     def __init__(self, environment: LocalEnvironment, web_port: int = 8000):
         self.environment = environment
@@ -105,7 +110,7 @@ class LocalServer:
 
     def start(self) -> "LocalServer":
         handler_class = type("BoundHandler", (LocalRequestHandler,), {"environment": self.environment, "services": self.environment.services()})
-        self.http_server = ThreadingHTTPServer(("127.0.0.1", self.web_port), partial(handler_class, directory=str(ROOT)))
+        self.http_server = BusyHttpServer(("127.0.0.1", self.web_port), partial(handler_class, directory=str(ROOT)))
         threading.Thread(target=self.http_server.serve_forever, daemon=True).start()
         return self
 

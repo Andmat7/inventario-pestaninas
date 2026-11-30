@@ -47,6 +47,8 @@ class Cascade:
 
 
 def main() -> None:
+    # Windows consoles default to cp1252, which cannot print the ✅ and ❌ marks of the summary
+    sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description="Corre la cascada de tests")
     parser.add_argument("--level", choices=[key for key, _, _ in LEVELS], default="")
     sys.exit(0 if Cascade(parser.parse_args().level).run() else 1)
