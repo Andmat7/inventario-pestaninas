@@ -2,3 +2,5 @@
 __pycache__/
 .aws-sam/
 test-results/
+# Holds the day's store PINs
+ambientes_hoy.md
