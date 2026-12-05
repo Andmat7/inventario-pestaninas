@@ -146,7 +146,8 @@ function send_template(report, pending) {
 
 function bind_send_actions(report) {
   select("#send-whatsapp").onclick = () => {
-    window.open("https://wa.me/?text=" + encodeURIComponent(report), "_blank");
+    // api.whatsapp.com directly: the wa.me redirect turns the report's emojis into "�"
+    window.open("https://api.whatsapp.com/send?text=" + encodeURIComponent(report), "_blank");
     confirm_sent();
   };
   if (navigator.share) select("#send-share").onclick = () => share_report(report);

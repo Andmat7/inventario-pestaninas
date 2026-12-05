@@ -1,0 +1,32 @@
+/* Login layout: brand header, store buttons, PIN boxes and the on-screen keypad */
+body{padding-bottom:24px}
+.login-header{display:flex;justify-content:space-between;align-items:center;max-width:440px;margin:0 auto;padding:16px 22px 0}
+.login-screen{max-width:440px;margin:0 auto;padding:12px 22px calc(24px + env(safe-area-inset-bottom))}
+.login-title{font-size:1.85rem;font-weight:700;line-height:1.15;margin:18px 0 0;letter-spacing:-.01em}
+.login-title span{color:var(--brand)}
+.login-text{color:var(--muted);font-size:.92rem;line-height:1.55;margin:8px 0 20px}
+
+.store-list{display:flex;flex-direction:column;gap:10px;margin-bottom:18px}
+.store-button{display:flex;align-items:center;gap:12px;width:100%;border:0;border-radius:20px;padding:14px 16px;background:var(--card);color:var(--ink);box-shadow:var(--shadow);font-size:1rem;cursor:pointer;text-decoration:none;text-align:left}
+.store-button b{flex:1;font-weight:600}
+.store-button>svg:last-child{color:var(--muted)}
+.store-icon{width:40px;height:40px;flex:none;border-radius:50%;background:var(--soft);color:var(--brand);display:grid;place-items:center;font-size:1.15rem}
+
+.test-pins{background:var(--soft);color:var(--brand-ink);border-radius:16px;padding:10px 14px;font-size:.8rem}
+.test-pins summary{display:flex;align-items:center;gap:6px;font-weight:600;cursor:pointer}
+.test-pins ul{list-style:none;margin:10px 0 6px;padding:0;display:grid;gap:4px}
+.test-pins li{display:flex;justify-content:space-between}
+.test-pins p{margin:6px 0 0;opacity:.85}
+
+.pin-boxes{display:flex;justify-content:center;gap:14px;margin:8px 0 18px}
+.pin-boxes i{width:56px;height:64px;border-radius:18px;background:var(--card);border:1.5px solid var(--soft-2);display:grid;place-items:center}
+.pin-boxes i.filled::after{content:"";width:14px;height:14px;border-radius:50%;background:var(--brand)}
+.pin-boxes.shake{animation:pin-shake .35s}
+@keyframes pin-shake{25%{translate:-8px 0}50%{translate:8px 0}75%{translate:-4px 0}}
+.login-notice{text-align:center;margin:0 0 16px}
+
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:320px;margin:0 auto}
+.key{height:64px;border:0;border-radius:20px;background:var(--card);color:var(--ink);box-shadow:var(--shadow);font-size:1.5rem;font-weight:600;cursor:pointer;display:grid;place-items:center}
+.key:active{background:var(--soft);transform:scale(.96)}
+.key-delete{background:none;box-shadow:none;color:var(--muted)}
+.keypad.disabled{opacity:.4;pointer-events:none}

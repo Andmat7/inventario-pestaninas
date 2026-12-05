@@ -10,14 +10,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="v3/styles/tokens.css?v=9">
-<link rel="stylesheet" href="v3/styles/base.css?v=9">
-<link rel="stylesheet" href="v3/styles/controls.css?v=9">
-<link rel="stylesheet" href="v3/styles/sheets.css?v=9">
-<link rel="stylesheet" href="v3/styles/welcome.css?v=9">
-<link rel="stylesheet" href="v3/styles/night.css?v=9">
-<link rel="stylesheet" href="v6/styles/quick.css?v=9">
-<link rel="stylesheet" href="v6/styles/quick_night.css?v=9">
+<link rel="stylesheet" href="v3/styles/tokens.css">
+<link rel="stylesheet" href="v3/styles/base.css">
+<link rel="stylesheet" href="v3/styles/controls.css">
+<link rel="stylesheet" href="v3/styles/sheets.css">
+<link rel="stylesheet" href="v3/styles/welcome.css">
+<link rel="stylesheet" href="v3/styles/night.css">
+<link rel="stylesheet" href="v6/styles/quick.css">
+<link rel="stylesheet" href="v6/styles/quick_night.css">
 </head>
 <body>
 
@@ -26,13 +26,13 @@
     <button class="location-button" id="store"></button>
     <div class="quick-top-actions">
       <a class="compare-button" href="subir_fotos.html" title="Subir fotos de productos"><span data-icon="plus"></span>Fotos</a>
-      <a class="compare-button" href="inventario_pestaninas_v3.html" title="Ver la versión anterior"><span data-icon="reset"></span>Anterior</a>
       <button class="night-button" data-night-toggle></button>
     </div>
   </div>
   <div class="quick-progress">
     <div class="quick-progress-text"><b id="progress-title"></b><span id="progress-subtitle"></span></div>
     <div class="progress" id="progress"><i id="progress-fill"><b class="spark-trail"></b><b class="spark"></b></i></div>
+    <p class="sync-status" id="sync-status" role="status"></p>
   </div>
   <div class="search-row">
     <label class="search-box"><span data-icon="search"></span>
@@ -54,17 +54,21 @@
 <div class="sheet" id="sheet"></div>
 <div class="toast" id="toast"></div>
 
-<script src="v3/shared/icons.js?v=9"></script>
-<script src="v3/shared/theme.js?v=9"></script>
-<script src="v3/shared/toast.js?v=9"></script>
-<script src="v3/app/catalog.js?v=9"></script>
-<script src="v3/app/count_store.js?v=9"></script>
-<script src="v3/app/report.js?v=9"></script>
-<script src="v3/app/photos.js?v=9"></script>
-<script src="v6/app/brand_accordion.js?v=9"></script>
-<script src="v6/app/render.js?v=9"></script>
-<script src="v3/app/sheets.js?v=9"></script>
-<script src="v6/app/store_picker.js?v=9"></script>
-<script src="v6/app/app.js?v=9"></script>
+<script src="v3/shared/icons.js"></script>
+<script src="v3/shared/theme.js"></script>
+<script src="v3/shared/environment_badge.js"></script>
+<script src="v3/shared/toast.js"></script>
+<script src="login/app/session_store.js"></script>
+<script src="login/app/api_client.js"></script>
+<script src="v6/app/catalog_from_api.js"></script>
+<script src="v3/app/count_store.js"></script>
+<script src="v3/app/report.js"></script>
+<script src="v3/app/photos.js"></script>
+<script src="v6/app/brand_accordion.js"></script>
+<script src="v6/app/render.js"></script>
+<script src="v3/app/sheets.js"></script>
+<script src="v6/app/store_session.js"></script>
+<script src="v6/app/count_sync.js"></script>
+<script src="v6/app/app.js"></script>
 </body>
 </html>

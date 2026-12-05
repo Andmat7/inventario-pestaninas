@@ -1,17 +1,53 @@
-/* Photo upload layout: title, mockup note, progress and product rows with two photo slots */
+/* Photo upload layout: title, progress, product rows with four photo slots, upload and skipped states, drop targets and the choice sheets */
 .upload-title{margin:12px 0 2px;font-size:1.25rem;font-weight:800}
-.mockup-note{display:flex;align-items:center;gap:6px;margin:0;font-size:.76rem;color:var(--brand-ink);background:var(--soft);border-radius:12px;padding:7px 10px}
 .upload-progress{margin-top:6px;height:7px;border-radius:9px;background:var(--soft)}
 .upload-progress i{display:block;height:100%;width:0;background:var(--gradient);border-radius:9px;transition:width .3s}
 
-.upload-row{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:18px;padding:10px;margin-bottom:8px;box-shadow:var(--shadow);border:2px solid transparent}
+.upload-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:var(--card);border-radius:18px;padding:10px;margin-bottom:8px;box-shadow:var(--shadow);border:2px solid transparent}
 .upload-row.done{border-color:var(--soft-2)}
+.upload-row .row-text{flex:1 1 100%}
 .upload-row .row-text b{cursor:default}
+.upload-row.flash{border-color:var(--brand)}
 
-.photo-slots{display:flex;gap:8px;flex:none}
-.photo-slot{position:relative;width:64px;display:flex;flex-direction:column;align-items:center;gap:3px}
-.photo-slot small{font-size:.64rem;font-weight:600;color:var(--muted)}
-.photo-slot.empty{height:84px;justify-content:center;border:1.5px dashed var(--soft-2);border-radius:14px;background:var(--background);color:var(--brand);font-size:1.3rem;cursor:pointer;font-family:inherit}
-.photo-slot.filled>button:first-child{width:64px;height:64px;border:0;padding:0;border-radius:14px;overflow:hidden;background:#fff;cursor:pointer}
+/* Four slots side by side, each one a square that grows with the screen */
+.photo-slots{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%;max-width:480px}
+.photo-slot{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+.photo-slot small{font-size:.66rem;font-weight:600;color:var(--muted);text-align:center;line-height:1.15}
+.slot-main{position:relative;width:100%;aspect-ratio:1;border:0;padding:0;border-radius:14px;overflow:hidden;background:#fff;cursor:pointer;font-family:inherit;display:grid;place-items:center}
 .photo-slot img{width:100%;height:100%;object-fit:cover;display:block}
+.photo-slot.empty .slot-main{border:1.5px dashed var(--soft-2);background:var(--background);color:var(--brand);font-size:1.3rem}
+.photo-slot.skipped .slot-main{background:var(--soft);color:var(--muted);align-content:center;gap:2px;padding:4px;font-size:1rem}
+.photo-slot.skipped em{font-style:normal;font-size:.62rem;font-weight:700;line-height:1.1;text-align:center}
 .remove-photo{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border:2px solid var(--card);border-radius:50%;background:var(--ink);color:var(--card);font-size:.75rem;display:grid;place-items:center;cursor:pointer;padding:0}
+
+.photo-slot.uploading img{opacity:.45}
+.slot-progress{position:absolute;left:6px;right:6px;bottom:8px;height:5px;border-radius:9px;background:var(--soft)}
+.slot-progress::after{content:"";display:block;height:100%;width:var(--progress);border-radius:9px;background:var(--gradient);transition:width .2s}
+.photo-slot.failed .slot-main{border:2px solid #e8590c;background:none}
+.photo-slot.failed i{position:absolute;inset:0;display:grid;place-items:center;color:#fff;background:rgba(232,89,12,.55);font-size:1.3rem}
+.photo-slot.failed small{color:#c2410c}
+
+/* Dragging a photo over a slot or a row shows where it will land */
+.photo-slot.drop-target .slot-main{outline:3px solid var(--brand);outline-offset:2px}
+.upload-row.drop-target{border-color:var(--brand)}
+
+/* Slot options sheet: the zone is dashed and striped so it reads as "drop it here" at a glance */
+.paste-zone{margin:10px 0;padding:22px 12px;display:flex;flex-direction:column;align-items:center;gap:4px;border:2.5px dashed var(--brand);border-radius:18px;text-align:center;color:var(--brand-ink);cursor:pointer;outline:none;
+  background:repeating-linear-gradient(135deg,var(--soft) 0 10px,transparent 10px 20px)}
+.paste-zone svg{width:34px;height:34px;color:var(--brand)}
+.paste-zone b{font-size:.95rem}
+.paste-zone span{font-size:.76rem;color:var(--muted)}
+.paste-zone:focus-visible,.paste-zone.drop-target{background:repeating-linear-gradient(135deg,var(--soft-2) 0 10px,var(--soft) 10px 20px)}
+.skip-reasons{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.skip-reasons .pill-button{margin:0}
+/* Phones cannot drag between apps, so there the zone only pastes */
+@media (pointer:coarse){.paste-zone b{display:none}}
+
+.store-chip{display:inline-flex;align-items:center;gap:4px;font-size:.78rem;color:var(--ink);max-width:40vw}
+.store-chip svg{color:var(--brand)}
+.store-chip b{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.choice-list{display:grid;gap:10px;margin-top:8px}
+.choice-button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:18px;padding:12px 16px;text-align:left;cursor:pointer;font-family:inherit}
+.choice-button b{font-size:.92rem}
+.choice-button small{color:var(--muted);font-size:.76rem}

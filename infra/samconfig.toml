@@ -1,0 +1,20 @@
+version = 0.1
+
+[dev.deploy.parameters]
+stack_name = "difer-dev"
+region = "us-east-1"
+capabilities = "CAPABILITY_IAM"
+resolve_s3 = true
+parameter_overrides = "Stage=dev"
+confirm_changeset = false
+fail_on_empty_changeset = false
+
+# Production asks for confirmation before changing anything
+[prod.deploy.parameters]
+stack_name = "difer-prod"
+region = "us-east-1"
+capabilities = "CAPABILITY_IAM"
+resolve_s3 = true
+parameter_overrides = "Stage=prod"
+confirm_changeset = true
+fail_on_empty_changeset = false

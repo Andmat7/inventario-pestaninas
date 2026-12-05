@@ -58,7 +58,10 @@ function mark_count_sent() {
 
 function find_product_by_scan(scanned_code) {
   const code = strip_leading_zeros(scanned_code);
-  return PRODUCTS.find((product) => strip_leading_zeros(product.barcode) === code || product.code === code.toUpperCase());
+  const upper_code = code.toUpperCase();
+  // Products from the API may have several barcodes and an old code; the v3 catalog only has one barcode
+  const matches_barcode = (product) => (product.barcodes ?? [product.barcode]).some((barcode) => strip_leading_zeros(barcode) === code);
+  return PRODUCTS.find((product) => matches_barcode(product) || product.code === upper_code || product.legacy_code === upper_code);
 }
 
 const mode_count = (code, mode = "labeled") => daily_count[COUNT_FIELDS[mode]][code];
@@ -89,4 +92,6 @@ function load_daily_count() {
 function save_daily_count() {
   daily_count.updatedAt = Date.now();
   localStorage.setItem(daily_count_key(), JSON.stringify(daily_count));
+  // v6 listens to send the count to the server; v3 ignores it
+  document.dispatchEvent(new Event("countchange"));
 }

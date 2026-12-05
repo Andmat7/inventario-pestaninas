@@ -53,3 +53,5 @@
 .send-bar .square-button{width:54px;height:54px;border-radius:50%}
 .send-bar .pill-button{flex:1}
 
+.sync-status{margin:6px 0 0;font-size:.72rem;font-weight:600;color:var(--muted)}
+.sync-status[data-status="offline"],.sync-status[data-status="error"]{color:#c2410c}

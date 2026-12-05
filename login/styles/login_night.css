@@ -1,0 +1,9 @@
+/* Night mode for the login: gradient cards like the rest of the app */
+html.night .login-title span{color:var(--brand-ink)}
+html.night .store-button,html.night .key{background:linear-gradient(180deg,var(--card-2),var(--card));border:1px solid var(--line);box-shadow:0 10px 26px rgba(0,0,0,.25)}
+html.night .key-delete{background:none;border:0;box-shadow:none}
+html.night .key:active{background:var(--pill)}
+html.night .store-icon{background:var(--pill);color:var(--brand-ink)}
+html.night .pin-boxes i{background:var(--card);border-color:var(--line)}
+html.night .pin-boxes i.filled::after{background:var(--brand-ink)}
+html.night .test-pins{background:var(--pill)}
