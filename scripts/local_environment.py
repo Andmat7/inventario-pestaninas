@@ -55,6 +55,12 @@ class LocalEnvironment:
         CatalogSeeder(services).seed(ROOT / "data" / "catalog.json")
         self._save_test_pins(services)
 
+    def load_production_snapshot(self) -> dict:
+        """Replaces the test catalog with the prod copy from production_snapshot.py; the test PINs stay"""
+        from production_snapshot import ProductionSnapshot
+
+        return ProductionSnapshot().restore("local", PHOTO_BUCKET)
+
     def services(self):
         from settings import Settings
         from storage.services import Services

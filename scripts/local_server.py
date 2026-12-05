@@ -1,7 +1,8 @@
 """Local server: the web pages, /api (same handlers as the Lambda), /photos and /s3 (uploads relayed to moto)
 
-Usage: python scripts/local_server.py   →   http://localhost:8000
+Usage: python scripts/local_server.py   →   http://localhost:8000   (prod copy if downloaded; --seed for test data)
 """
+import argparse
 import sys
 import threading
 from functools import partial
@@ -14,6 +15,7 @@ sys.path.insert(0, str(ROOT / "api"))
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from local_environment import TEST_PINS, LocalEnvironment  # noqa: E402
+from production_snapshot import ProductionSnapshot  # noqa: E402
 
 
 class LocalRequestHandler(SimpleHTTPRequestHandler):
@@ -132,7 +134,12 @@ class LocalServer:
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description="Servidor local con DynamoDB y S3 falsos")
+    parser.add_argument("--seed", action="store_true", help="usar el catálogo de prueba aunque exista la copia de producción")
+    use_seed = parser.parse_args().seed
     environment = LocalEnvironment().start()
+    if not use_seed and ProductionSnapshot().exists():
+        print(f"Datos de la copia de producción: {environment.load_production_snapshot()}")
     server = LocalServer(environment).start()
     print(f"Servidor local en {environment.web_url}  (Ctrl+C para salir)")
     print("PINs de prueba: " + ", ".join(f"{store} {pin}" for store, pin in TEST_PINS.items()) + " (San Mateo vencido)")

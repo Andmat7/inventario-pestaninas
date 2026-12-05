@@ -18,7 +18,9 @@ playwright install chromium
 | Qué | Comando |
 |---|---|
 | Probar todo en tu computador (sin AWS ni internet) | `python scripts/run_cascade.py` |
-| Abrir la app localmente en http://127.0.0.1:8000 (PINs de prueba en la consola) | `python scripts/local_server.py` |
+| Abrir la app localmente en http://127.0.0.1:8000 (PINs de prueba en la consola; usa la copia de producción si existe, `--seed` para el catálogo de prueba) | `python scripts/local_server.py` |
+| Copiar los datos de producción a este computador (solo lee prod) | `python scripts/production_snapshot.py download` |
+| Reemplazar los datos de dev con esa copia | `python scripts/production_snapshot.py restore --stage dev` |
 | Crear los PINs de hoy y obtener el texto para WhatsApp | `python scripts/daily_pins.py --stage dev` (o `prod`) |
 | Desplegar un ambiente (solo con la cascada en verde) | `python scripts/deploy.py --stage dev` |
 

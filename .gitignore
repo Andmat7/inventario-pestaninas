@@ -2,5 +2,7 @@
 __pycache__/
 .aws-sam/
 test-results/
+# Real production data copied by scripts/production_snapshot.py
+data/prod_snapshot/
 # Holds the day's store PINs
 ambientes_hoy.md
