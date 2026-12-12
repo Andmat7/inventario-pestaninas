@@ -1,0 +1,3 @@
+[submodule "difer_styles"]
+	path = difer_styles
+	url = https://github.com/Andmat7/difer_styles.git

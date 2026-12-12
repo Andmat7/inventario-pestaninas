@@ -9,6 +9,7 @@ Necesitas Python 3.12, y para desplegar AWS CLI y AWS SAM CLI.
 ```powershell
 py -3.12 -m venv .venv
 .venv\Scripts\activate
+git submodule update --init
 pip install -r requirements.txt
 playwright install chromium
 ```
@@ -35,5 +36,6 @@ playwright install chromium
 | `tests/` | La cascada de tests: [tests/README.md](tests/README.md) |
 | `docs/` | Arquitectura: [docs/arquitectura_aws.md](docs/arquitectura_aws.md) |
 | `entrar.html`, `inventario_pestaninas_v6.html`, `subir_fotos.html` | Las tres pantallas que se publican (login, conteo, fotos) |
-| `login/`, `v6/`, `fotos/`, `v3/` | Código y estilos de esas pantallas (`v3/` aporta el sistema de diseño y el conteo compartido) |
+| `difer_styles/` | Submódulo con los estilos compartidos entre proyectos (colores, botones, hojas, modo noche): [Andmat7/difer_styles](https://github.com/Andmat7/difer_styles) |
+| `login/`, `v6/`, `fotos/`, `v3/` | Código y estilos propios de esas pantallas (`v3/` aporta la pantalla de inicio y el conteo compartido) |
 | `index.html`, `entrar_mockup.html`, `inventario_pestaninas_v3.html`, `archivo/` | Mockups y versiones anteriores; no se publican |

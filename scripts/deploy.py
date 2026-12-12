@@ -20,7 +20,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 # Only what the stores use; mockups and old versions stay out of AWS
 WEB_FILES = ["entrar.html", "subir_fotos.html", "inventario_pestaninas_v6.html", "logo.png"]
-WEB_FOLDERS = ["login", "fotos", "v6", "v3/shared", "v3/app", "v3/styles", "img"]
+WEB_FOLDERS = ["login", "fotos", "v6", "v3/shared", "v3/app", "v3/styles", "difer_styles/styles", "img"]
 # The mockup login lists fake test PINs; it only makes sense without a server
 EXCLUDED_FILES = {"login/app/mock_sessions.js"}
 SAM_FALLBACK = Path("C:/Program Files/Amazon/AWSSAMCLI/bin/sam.cmd")
